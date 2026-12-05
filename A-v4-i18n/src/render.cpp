@@ -3,6 +3,7 @@
 #include "kibo/menu.hpp"
 #include "kibo/menu_input_guard.hpp"
 #include "kibo/product_icon.hpp"
+#include <filesystem>
 
 #include <Windows.h>
 #include <windowsx.h>
@@ -270,6 +271,8 @@ struct RenderBridge::State {
     ComPtr<ID3D11DeviceContext> device_context;
     ComPtr<ID3D11RenderTargetView> target;
     ComPtr<ID3D11ShaderResourceView> product_icon;
+    std::filesystem::path asset_root;
+    std::vector<ComPtr<ID3D11ShaderResourceView>> card_icon_views;
     ImGuiContext* imgui{};
 
     static bool WriteSlot(Route& route, bool install) noexcept {
@@ -763,6 +766,8 @@ struct RenderBridge::State {
         win32_ready = dx11_ready = false;
         menu::product_icon = 0;
         product_icon.Reset();
+        menu::card_icons.clear();
+        card_icon_views.clear();
         target.Reset();
         device_context.Reset();
         device.Reset();
@@ -791,6 +796,35 @@ struct RenderBridge::State {
         if (!dx11_ready) { ReleaseRenderer(); return false; }
         product_icon.Attach(CreateProductIcon(device.Get()));
         menu::product_icon = static_cast<ImTextureID>(reinterpret_cast<std::uintptr_t>(product_icon.Get()));
+        {
+            // 星結卡卡圖：優先用 runtime_root（啟動器注入時傳入、手動映射也可靠）的 assets/cards/<id>.png，
+            // 退回 DLL 目錄（GetModuleFileName 對手動映射模組常失效，故以 asset_root 為主）。
+            menu::card_icons.clear();
+            card_icon_views.clear();
+            std::filesystem::path base = asset_root;
+            if (base.empty()) {
+                wchar_t self_path[MAX_PATH]{};
+                HMODULE self_mod{};
+                if (GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                        reinterpret_cast<LPCWSTR>(&CreateProductIcon), &self_mod)
+                    && GetModuleFileNameW(self_mod, self_path, MAX_PATH)) {
+                    base = std::filesystem::path(self_path).parent_path();
+                }
+            }
+            if (!base.empty()) {
+                static const int card_ids[] = {1000001, 1000002, 1000003, 1000004, 1000005,
+                                               1000006, 1000007, 1000008, 1000091};
+                for (const int id : card_ids) {
+                    const auto path = base / L"assets" / L"cards" / (std::to_wstring(id) + L".png");
+                    ComPtr<ID3D11ShaderResourceView> view;
+                    view.Attach(CreateIconFromFile(device.Get(), path.c_str()));
+                    if (view) {
+                        menu::card_icons[id] = static_cast<ImTextureID>(reinterpret_cast<std::uintptr_t>(view.Get()));
+                        card_icon_views.push_back(view);
+                    }
+                }
+            }
+        }
         {
             ExclusiveLock guard(routing_lock);
             if (!enabled.load()) { ReleaseRenderer(); return false; }
@@ -1035,5 +1069,6 @@ void RenderBridge::SetMenuBinding(const hotkeys::Binding& binding) noexcept {
     state_->Wake();
 }
 void RenderBridge::SetLogSink(LogSink sink) noexcept { state_->log = sink; }
+void RenderBridge::SetAssetRoot(const std::filesystem::path& runtime_root) noexcept { state_->asset_root = runtime_root; }
 
 }

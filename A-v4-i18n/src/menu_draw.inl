@@ -546,11 +546,13 @@ void Application::Draw() {
                     if (catchReady && catching.contains("balls") && catching["balls"].is_array() && !catching["balls"].empty()) {
                         menu::SmallText("背包星結卡（點選設為手動卡）：", menu::muted);
                         {
-                            // 稀有度色框膠囊：每張星結卡一顆，框色依稀有度（幻彩=RGB彩虹），
-                            // 內顯卡名 ×數量；點選設為手動卡；按寬度自動換行。
+                            // 卡片格子：卡圖 + 稀有度外框（幻彩=RGB彩虹），點選設為手動卡；按寬度自動換行。
                             ImDrawList* dl = ImGui::GetWindowDrawList();
-                            const float chipH = 26 * scale;
-                            const float gap = 6 * scale;
+                            const float tileW = 76 * scale;
+                            const float iconH = 62 * scale;
+                            const float labelH = 26 * scale;
+                            const float tileH = iconH + labelH;
+                            const float gap = 8 * scale;
                             const float limit = card.Width();
                             const auto origin2 = ImGui::GetCursorScreenPos();
                             const auto current = static_cast<long long>(Number(state.desired.at("catch.ball")));
@@ -561,18 +563,12 @@ void Application::Draw() {
                                 const auto id = integer_value(ball, "id");
                                 const auto count = integer_value(ball, "count");
                                 const auto ballName = ball.value("name", std::string());
-                                char chip[128]{};
-                                if (ballName.empty())
-                                    std::snprintf(chip, sizeof(chip), "星結卡 %lld ×%lld", static_cast<long long>(id), static_cast<long long>(count));
-                                else
-                                    std::snprintf(chip, sizeof(chip), "%s ×%lld", ballName.c_str(), static_cast<long long>(count));
-                                const float chipW = std::min(limit, ImGui::CalcTextSize(chip).x + 20 * scale);
-                                if (x > 0.0f && x + chipW > limit) { x = 0.0f; y += chipH + gap; }
+                                if (x > 0.0f && x + tileW > limit) { x = 0.0f; y += tileH + gap; }
                                 const ImVec2 a = menu::Add(origin2, {x, y});
-                                const ImVec2 b = menu::Add(a, {chipW, chipH});
+                                const ImVec2 b = menu::Add(a, {tileW, tileH});
                                 ImGui::SetCursorScreenPos(a);
                                 ImGui::PushID(900 + ballIndex++);
-                                ImGui::InvisibleButton("chip", {chipW, chipH});
+                                ImGui::InvisibleButton("tile", {tileW, tileH});
                                 const bool hovered = ImGui::IsItemHovered();
                                 if (ImGui::IsItemClicked()) {
                                     state.desired.at("catch.ball") = static_cast<double>(id);
@@ -580,6 +576,19 @@ void Application::Draw() {
                                 }
                                 const bool selected = (current == static_cast<long long>(id));
                                 dl->AddRectFilled(a, b, hovered ? menu::hover : menu::card, 6 * scale);
+                                // 卡圖（缺圖時畫「?」占位）
+                                const ImVec2 ia = menu::Add(a, {8 * scale, 5 * scale});
+                                const ImVec2 ib = menu::Add(a, {tileW - 8 * scale, iconH - 3 * scale});
+                                auto icon = menu::card_icons.find(static_cast<int>(id));
+                                if (icon != menu::card_icons.end() && icon->second)
+                                    dl->AddImage(icon->second, ia, ib);
+                                else {
+                                    dl->AddRectFilled(ia, ib, menu::field, 4 * scale);
+                                    const char* q = "?";
+                                    const ImVec2 qs = ImGui::CalcTextSize(q);
+                                    dl->AddText(ImVec2((ia.x + ib.x - qs.x) / 2, (ia.y + ib.y - qs.y) / 2), menu::muted, q);
+                                }
+                                // 稀有度外框（幻彩走彩虹）
                                 const float thick = selected ? 3.0f * scale : 2.0f * scale;
                                 if (menu::CardIsPrismatic(static_cast<int>(id)))
                                     menu::DrawRainbowBorder(dl, a, b, thick);
@@ -587,16 +596,26 @@ void Application::Draw() {
                                     dl->AddRect(a, b, menu::CardRarityColor(static_cast<int>(id)), 6 * scale, 0, thick);
                                 if (selected)
                                     dl->AddRect(menu::Add(a, {2, 2}), menu::Add(b, {-2, -2}), menu::text, 5 * scale, 0, 1.0f * scale);
-                                const ImVec2 ts = ImGui::CalcTextSize(chip);
-                                ImGui::PushClipRect(a, b, true);
-                                dl->AddText(ImVec2(a.x + (chipW - ts.x) / 2, a.y + (chipH - ts.y) / 2),
-                                            selected ? menu::text : menu::secondary, chip);
+                                // 數量
+                                char cnt[32]{};
+                                std::snprintf(cnt, sizeof(cnt), "×%lld", static_cast<long long>(count));
+                                const ImVec2 cs = ImGui::CalcTextSize(cnt);
+                                const ImVec2 cp{b.x - cs.x - 5 * scale, a.y + iconH - cs.y - 4 * scale};
+                                dl->AddRectFilled(menu::Add(cp, {-3, -1}), menu::Add(cp, {cs.x + 3, cs.y + 1}), IM_COL32(0, 0, 0, 150), 3 * scale);
+                                dl->AddText(cp, menu::text, cnt);
+                                // 名稱
+                                std::string label = ballName.empty() ? ("卡#" + std::to_string(static_cast<long long>(id))) : ballName;
+                                ImGui::PushClipRect(ImVec2(a.x, a.y + iconH), b, true);
+                                const ImVec2 ls = ImGui::CalcTextSize(label.c_str());
+                                dl->AddText(ImVec2(a.x + (tileW - ls.x) / 2, a.y + iconH + (labelH - ls.y) / 2),
+                                            selected ? menu::text : menu::secondary, label.c_str());
                                 ImGui::PopClipRect();
-                                if (hovered) ImGui::SetTooltip("ID %lld · 持有 %lld", static_cast<long long>(id), static_cast<long long>(count));
+                                if (hovered) ImGui::SetTooltip("%s（ID %lld）· 持有 %lld",
+                                    label.c_str(), static_cast<long long>(id), static_cast<long long>(count));
                                 ImGui::PopID();
-                                x += chipW + gap;
+                                x += tileW + gap;
                             }
-                            ImGui::SetCursorScreenPos(menu::Add(origin2, {0, y + chipH + gap}));
+                            ImGui::SetCursorScreenPos(menu::Add(origin2, {0, y + tileH + gap}));
                         }
                     }
 

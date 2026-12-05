@@ -3,6 +3,7 @@
 #include "kibo/log.hpp"
 #include <memory>
 #include <string>
+#include <filesystem>
 
 namespace kibo {
 // Start and Stop belong to the lifecycle thread. Callbacks must not call Stop.
@@ -27,6 +28,8 @@ public:
     bool MenuOwnsInput() const noexcept;
     void SetMenuBinding(const hotkeys::Binding& binding) noexcept;
     void SetLogSink(LogSink sink) noexcept;
+    // 由啟動器注入時傳入安裝根目錄（Core 目錄），供卡圖等以可靠路徑載入。
+    void SetAssetRoot(const std::filesystem::path& runtime_root) noexcept;
 
 private:
     struct State;

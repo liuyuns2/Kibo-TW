@@ -1,11 +1,14 @@
 # Kibo-TW — 繁體中文（台服）整合版 Kibo
 
+<<<<<<< HEAD
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 [![based on CabbirdAP/Kibo](https://img.shields.io/badge/based%20on-CabbirdAP%2FKibo-informational)](https://github.com/CabbirdAP/Kibo)
 ![platform](https://img.shields.io/badge/platform-Windows%20x64-lightgrey)
 ![lang](https://img.shields.io/badge/UI-%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87-success)
 [![sister repo: Cabbird-TW](https://img.shields.io/badge/sister%20repo-Cabbird--TW-ff69b4)](https://github.com/liuyuns2/Cabbird-TW)
 
+=======
+>>>>>>> 913e603 (feat(cards): star-card face images via launcher-provided asset root)
 本仓库是 [Cabbird Team — Kibo](https://github.com/CabbirdAP/Kibo)（《蓝色星原：旅谣》开源辅助工具）的**繁体中文（台服）整合版**，由 liuyuns2 整合。
 上游与本仓库均采用 **AGPL-3.0-only**（见 `LICENSE`）。本仓库为修改/衍生作品，依 AGPL 要求公开完整源码。
 
@@ -44,6 +47,10 @@
 ### 4. 星结卡色框 / 收集页【夜雨 / 吴瞳】
 - `include/kibo/menu.hpp`、`src/menu_collection.cpp`、`src/lua/capture.lua`、`src/menu_draw.inl`、`include/kibo/menu_glyph_ranges.hpp`
 
+### 4b. 星结卡卡面图【本整合，参考 2572769996/Kibo】
+- 自备 PNG（非抽游戏贴图）：`assets/cards/<id>.png`（9 张）→ `src/product_icon.cpp` 用 WIC 解码成 D3D11 `Texture2D` + `ShaderResourceView` → `src/render.cpp` 载入 `menu::card_icons` → `src/menu_draw.inl` `AddImage` 绘制，缺图 fallback 文字。
+- **路径机制（关键）**：Core.dll 被启动器**手动映射**注入，`GetModuleFileName` 抓不到路径，故改用启动器注入时传入的 `runtime_root`（`render.SetAssetRoot()`，`src/compat/bootstrap.cpp` 调用），从 `assets/cards/` 载入。运行时卡图位于 `Kibo/assets/cards/`。
+
 ### 5. 粉圆字体 jf-openhuninn【本整合 ｜外部开源字体】
 - `src/render.cpp` — 运行时优先加载 `<模块目录>/assets/fonts/jf-openhuninn.ttf`，缺失回退 msjhbd/msjh/msyhbd/msyh/simhei/simsun
 - 运行时需置于 `Kibo/assets/fonts/jf-openhuninn.ttf`
@@ -55,7 +62,7 @@
 ### 7. UI 缩放 app.uiScale
 - `src/application.cpp`（id `"app.uiScale"`）— 疊加層/菜單整体缩放。
 
-> 测试状态：A 版游戏内**疊加層繁中已实测 OK**；两版的**挖矿行为尚未游戏实测**。
+> 测试状态：A 版游戏内**疊加層繁中已实测 OK**；两版**星结卡卡面图已实测显示 OK**；两版的**挖矿行为尚未游戏实测**。
 
 ---
 

@@ -8,12 +8,15 @@
 #include <chrono>
 #include <cstdint>
 #include <cstdio>
+#include <map>
 #include <string>
 #include <string_view>
 
 namespace kibo::menu {
 // Render-owned resource; created/released together with the ImGui device context.
 inline ImTextureID product_icon{};
+// 星結卡 id -> 卡圖貼圖（render 綁定時從 <dll目錄>/cards/<id>.png 載入）
+inline std::map<int, ImTextureID> card_icons{};
 // Rarity frame colour per star-card id (greyscale/green/teal/blue/purple/gold tiers).
 inline ImU32 CardRarityColor(int id) {
     switch (id) {

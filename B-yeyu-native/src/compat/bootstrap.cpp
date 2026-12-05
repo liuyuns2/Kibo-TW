@@ -32,6 +32,7 @@ struct Session {
                 GetCurrentProcess(), &external_stop.value, SYNCHRONIZE, FALSE, 0))
             throw std::system_error(GetLastError(), std::system_category());
         application.SetRenderer(&render);
+        render.SetAssetRoot(runtime_root);
         application.SetTelemetry(&telemetry);
         application.SetStopHandler([](void* self) { static_cast<Session*>(self)->RequestStop(); }, this);
         application.SetLogSink(logger.Sink());
