@@ -4,6 +4,7 @@
 [![based on CabbirdAP/Kibo](https://img.shields.io/badge/based%20on-CabbirdAP%2FKibo-informational)](https://github.com/CabbirdAP/Kibo)
 ![platform](https://img.shields.io/badge/platform-Windows%20x64-lightgrey)
 ![lang](https://img.shields.io/badge/UI-%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87-success)
+[![sister repo: Cabbird-TW](https://img.shields.io/badge/sister%20repo-Cabbird--TW-ff69b4)](https://github.com/liuyuns2/Cabbird-TW)
 
 本仓库是 [Cabbird Team — Kibo](https://github.com/CabbirdAP/Kibo)（《蓝色星原：旅谣》开源辅助工具）的**繁体中文（台服）整合版**，由 liuyuns2 整合。
 上游与本仓库均采用 **AGPL-3.0-only**（见 `LICENSE`）。本仓库为修改/衍生作品，依 AGPL 要求公开完整源码。
