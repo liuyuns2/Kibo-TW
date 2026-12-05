@@ -1,0 +1,70 @@
+﻿diff --git a/include/kibo/features/movement.hpp b/include/kibo/features/movement.hpp
+index e2dece6..4bbcbef 100644
+--- a/include/kibo/features/movement.hpp
++++ b/include/kibo/features/movement.hpp
+@@ -20,6 +20,9 @@ std::string Reason(std::string_view key);
+ // Read on the Game thread; no managed calls, false before the first map scan.
+ bool CollectionVisited(int world_id, int id) noexcept;
+ bool MarkCollectionVisited(int world_id, int id) noexcept;
++// Idle-mining helper: true once the current collect target's map mark is gone
++// (complete/inactive). Defined in movement.cpp; PR#21 omitted this declaration.
++bool CollectionTargetCleared();
+ struct CollectionExtra {
+     int id{};
+     std::string name;
+diff --git a/include/kibo/il2cpp.hpp b/include/kibo/il2cpp.hpp
+index 6d4556d..82b06cb 100644
+--- a/include/kibo/il2cpp.hpp
++++ b/include/kibo/il2cpp.hpp
+@@ -75,6 +75,8 @@ public:
+                           bool* requires_method_info = nullptr) const;
+     bool ProfileInteger(std::string_view key, int& value, std::string& error) const;
+     std::string MatchedProfileId() const { return matched_profile_id_; }
++    std::string MatchedProfileSha256() const { return matched_profile_sha256_; }
++    bool IsJapaneseProcess() const { return japanese_process_; }
+     void* Attach() const;
+     void Detach(void* thread) const;
+ 
+@@ -164,13 +166,17 @@ private:
+     mutable std::map<const void*,ClassIndex> class_indexes_;
+     mutable std::size_t class_scan_budget_{512}, next_index_image_{};
+     mutable ULONGLONG class_scan_deadline_{};
+-    struct HookBody { std::vector<std::uint8_t> bytes; bool requires_info{}; };
++    // PR#21 per-build JP gating: profile_id/source_sha256 were used in the .cpp
++    // but omitted from this struct in the PR; restored here.
++    struct HookBody { std::string profile_id; std::string source_sha256; std::vector<std::uint8_t> bytes; bool requires_info{}; };
+     std::map<std::string, std::vector<HookBody>, std::less<>> hook_bodies_;
+     std::map<std::string, int, std::less<>> profile_integers_;
+     HMODULE module_{};
+     bool method_layout_valid_{};
+     std::size_t method_pointer_offset_{};
+     std::string matched_profile_id_;
++    std::string matched_profile_sha256_;
++    bool japanese_process_{};
+     std::string method_layout_error_{"IL2CPP method entry profile is not loaded"};
+     struct DispatchLayout {
+         std::size_t flags{}, direct{}, virtual_pointer{}, mirror{}, klass{}, slot{},
+diff --git a/include/kibo/menu_input_guard.hpp b/include/kibo/menu_input_guard.hpp
+index 57c738a..87bbd39 100644
+--- a/include/kibo/menu_input_guard.hpp
++++ b/include/kibo/menu_input_guard.hpp
+@@ -9,4 +9,7 @@ void Request(bool blocked) noexcept;
+ bool Tick(const Il2cpp& api, bool blocked, std::string& error);
+ bool Stop(std::string& error);
+ bool Blocked() noexcept;
++// Full-reset latch (defined in menu_input_guard.cpp; PR#21 omitted these decls).
++bool ConsumeFullReset() noexcept;
++void RequestFullReset() noexcept;
+ }
+diff --git a/src/menu_input_guard.cpp b/src/menu_input_guard.cpp
+index 8e583e7..23739f1 100644
+--- a/src/menu_input_guard.cpp
++++ b/src/menu_input_guard.cpp
+@@ -319,6 +319,7 @@ void Restore() {
+ }
+ }
+ 
++void Panic() noexcept;
+ bool ConsumeFullReset() noexcept { return full_reset.exchange(false, std::memory_order_acq_rel); }
+ void RequestFullReset() noexcept { full_reset.store(true, std::memory_order_release); Panic(); }
+ void Panic() noexcept { panic_requested.store(true, std::memory_order_release); }

@@ -1,0 +1,8 @@
+get_filename_component(output_directory "${OUTPUT}" DIRECTORY)
+file(MAKE_DIRECTORY "${output_directory}")
+file(READ "${SOURCE}" bytes HEX)
+if(NOT bytes MATCHES "^89504e470d0a1a0a")
+    message(FATAL_ERROR "Product icon must be a PNG")
+endif()
+string(REGEX REPLACE "(..)" "0x\\1," bytes "${bytes}")
+file(WRITE "${OUTPUT}" "#pragma once\nnamespace kibo::assets {\ninline constexpr unsigned char logo_png[]{\n${bytes}\n};\n}\n")

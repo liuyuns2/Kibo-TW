@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 2,
+  "language": "zh-CN",
+  "selectedClient": "mainlandChina",
+  "theme": "paper",
+  "clients": {
+    "mainlandChina": { "gameDirectory": "", "launcherExecutable": "" },
+    "global": { "gameDirectory": "", "launcherExecutable": "" }
+  },
+  "update": { "autoCheck": false, "endpoint": "", "skippedVersion": "" },
+  "view": { "frameRateLimit": 120 },
+  "cabbird": { "enabled": false, "runtimeDirectory": "" },
+  "telemetry": { "enabled": true, "endpoint": "https://telemetry-kibo.cabbird.com/v1/collect" }
+}

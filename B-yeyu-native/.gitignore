@@ -1,0 +1,13 @@
+.temp/
+.build/
+.vs/
+__pycache__/
+.local/
+logs/
+*.log
+*.log.1
+*.exe
+*.dll
+*.pdb
+.dist/
+dist/

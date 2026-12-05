@@ -1,0 +1,20 @@
+Kibo-TW — Traditional Chinese (Taiwan) integrated build of Kibo
+
+Based on: Cabbird Team — Kibo (https://github.com/CabbirdAP/Kibo), AGPL-3.0-only.
+This is a modified / derivative work, distributed under AGPL-3.0-only (see LICENSE).
+
+Traditional-Chinese (Taiwan) integration by liuyuns2.
+
+Modifications over upstream:
+  - i18n framework (Traditional-Chinese source + KT() macro + 421-pair Trad<->Simp table) — version A only
+  - Round font (jf-openhuninn / 粉圓, SIL OFL-1.1) runtime loader
+  - Taiwan-server multi-hit damage compatibility profile (battle.compatibility.profile.json)
+  - UI / window scale default (app.uiScale)
+
+Integrated contributor features (not original to this integration; credit to the original authors):
+  - Idle mining, spot-capture, batch killing, list mode — 夜雨 (upstream PR #21, spot-capture)
+  - Auto-star-capture — 吴瞳
+
+Each version folder (A-v4-i18n/, B-yeyu-native/) retains the upstream NOTICE and the
+third-party license texts under third_party/licenses/. Please preserve these notices
+when redistributing, as required by AGPL-3.0.

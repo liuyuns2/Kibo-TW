@@ -1,0 +1,19 @@
+Kibo 1.0.0
+Author: Cabbird Team
+Repository: https://github.com/CabbirdAP/Kibo
+
+License: AGPL-3.0-only; see LICENSE.
+
+The launcher, manual mapper, Core ABI and exception bridge originate from Cabbird.
+Kibo uses separate bootstrap export names while retaining the ABI layout and mapping procedure.
+Source: https://github.com/CabbirdAP/Cabbird
+Upstream notice: third_party/licenses/Cabbird-NOTICE.txt
+
+Third-party components:
+  Dear ImGui 1.91.9b — https://github.com/ocornut/imgui — MIT
+  MinHook 1.3.4 — https://github.com/TsudaKageyu/minhook — BSD-2-Clause
+  nlohmann/json 3.11.3 — https://github.com/nlohmann/json — MIT
+  miniz 3.0.2 — https://github.com/richgel999/miniz — MIT
+  Noto Sans CJK SC Regular 2.004 — https://github.com/notofonts/noto-cjk — OFL-1.1
+
+Full third-party license texts are included in third_party/licenses/.
