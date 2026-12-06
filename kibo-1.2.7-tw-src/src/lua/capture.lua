@@ -1353,6 +1353,14 @@ local function pickSpecial(radius)
   return best
 end
 
+-- Unknown dex is not proof that an ordinary enemy is a capturable Kibo.
+local function unknownAllowed(row, allowUnknown)
+  return allowUnknown and (tonumber(row.pet_id) or 0) > 0 and row.catchable == true
+end
+local function dexEligible(row, allowUnknown)
+  return row.special or row.dex ~= nil or unknownAllowed(row, allowUnknown)
+end
+
 -- 只挑图鉴未满的（用于“指定全图也抓未满”这条路径：它必须真正看图鉴，
 -- 不能被指定全图模式的 ignoreDex 关掉过滤）
 local function pickUnfilled(radius, dexLimit, allowUnknown)
@@ -1362,8 +1370,9 @@ local function pickUnfilled(radius, dexLimit, allowUnknown)
     local key = row.uuid and ("e" .. tostring(row.uuid)) or nil
     if not entityBlocked(row) and not (row.boss and S.skipBoss) then
       local open
-      if row.dex ~= nil then open = row.dex < dexLimit
-      else open = allowUnknown and true or false end
+      if row.special then open = true
+      elseif row.dex ~= nil then open = row.dex < dexLimit
+      else open = unknownAllowed(row, allowUnknown) end
       if open and (not bestDistance or (row.distance or 0) < bestDistance) then
         best, bestDistance = row, row.distance or 0
       end
@@ -1424,7 +1433,7 @@ local function pickNear(radius, dexLimit, allowUnknown, weakenBoss)
       local dex = row.dex
       local done = false
       if dex ~= nil and not S.ignoreDex then done = dex >= dexLimit end
-      if dex == nil and not allowUnknown then done = true end
+      if dex == nil and not unknownAllowed(row, allowUnknown) then done = true end
       if done then full = full + 1 else return row, nil, nil end
     end
   end
@@ -1435,8 +1444,8 @@ local function pickNear(radius, dexLimit, allowUnknown, weakenBoss)
     local key = row.uuid and ("e" .. tostring(row.uuid)) or nil
     if (row.distance or 0) <= ARRIVE_RADIUS and not entityBlocked(row)
        and not (row.boss and S.skipBoss) then
-      local full = (not S.ignoreDex) and row.dex ~= nil and row.dex >= dexLimit
-      if not full and (not closeDistance or (row.distance or 0) < closeDistance) then
+      local full = (not S.ignoreDex) and not row.special and row.dex ~= nil and row.dex >= dexLimit
+      if not full and dexEligible(row, allowUnknown) and (not closeDistance or (row.distance or 0) < closeDistance) then
         closeBest, closeDistance = row, row.distance or 0
       end
     end
@@ -2514,8 +2523,10 @@ function S.tick(mode, radius, dexLimit, waitSeconds, weaken, hpPct, allowUnknown
       local handle
       pcall(function() handle = entityManager().GetEntity(S.retry.entity_id) end)
       local fresh = handle and rowFromHandle(handle, origin, true)
-      if fresh then
-        fresh.dex = fresh.dex or 0
+      if fresh and (tonumber(fresh.pet_id) or 0) > 0 then
+        fresh.dex, fresh.dex_source = dexCount(fresh.pet_id, handle)
+      end
+      if fresh and dexEligible(fresh, allowUnknown) then
         S.target = fresh
         S.retry = nil
         S.phase = (fresh.distance or 0) > ARRIVE_RADIUS and "idle" or "acquire"
@@ -2601,14 +2612,15 @@ function S.tick(mode, radius, dexLimit, waitSeconds, weaken, hpPct, allowUnknown
         -- ③ 其余情况：抓未满的 / 任意同名
         if not row then
           for _, candidate in ipairs(namedRows) do
-            local open = candidate.dex == nil or candidate.dex < 5
+            local open = candidate.dex ~= nil and candidate.dex < 5
+              or candidate.dex == nil and unknownAllowed(candidate, allowUnknown)
             if open and not entityBlocked(candidate)
                and (not row or (candidate.distance or 0) < (row.distance or 0)) then row = candidate end
           end
         end
         if not row then
           for _, candidate in ipairs(namedRows) do
-            if not entityBlocked(candidate) then row = candidate; break end
+            if dexEligible(candidate, allowUnknown) and not entityBlocked(candidate) then row = candidate; break end
           end
         end
         -- 开关：指定全图时也顺手抓“图鉴未满”的其它奇波
@@ -2689,7 +2701,8 @@ function S.tick(mode, radius, dexLimit, waitSeconds, weaken, hpPct, allowUnknown
         if S.scanJob then return "busy|正在扫描名单奇波" end
         for _, candidate in ipairs(nearby) do
           local captured = candidate.uuid and S.visited["e" .. tostring(candidate.uuid)]
-          if wanted(candidate) and not captured and not entityBlocked(candidate)
+          if wanted(candidate) and dexEligible(candidate, allowUnknown)
+             and not captured and not entityBlocked(candidate)
              and not (candidate.boss and S.skipBoss) then
             if not bestDistance or (candidate.distance or 0) < bestDistance then
               best, bestDistance = candidate, candidate.distance or 0
@@ -2836,7 +2849,7 @@ function S.tick(mode, radius, dexLimit, waitSeconds, weaken, hpPct, allowUnknown
       local match
       if #nameList > 0 then
         for _, candidate in ipairs(rows) do
-          if candidate.name_known then
+          if candidate.name_known and dexEligible(candidate, allowUnknown) then
             for _, want in ipairs(nameList) do
               if candidate.name:find(want, 1, true) then match = candidate; break end
             end
@@ -2845,13 +2858,15 @@ function S.tick(mode, radius, dexLimit, waitSeconds, weaken, hpPct, allowUnknown
         end
       else
         for _, candidate in ipairs(rows) do
-          local full = (not S.ignoreDex) and candidate.dex ~= nil and candidate.dex >= dexLimit
-          if not full and (candidate.catchable or not candidate.boss) then match = candidate; break end
+          local full = (not S.ignoreDex) and not candidate.special
+                       and candidate.dex ~= nil and candidate.dex >= dexLimit
+          if not full and dexEligible(candidate, allowUnknown) and (candidate.catchable or not candidate.boss) then match = candidate; break end
         end
         if not match then
           for _, candidate in ipairs(rows) do
-            local full = (not S.ignoreDex) and candidate.dex ~= nil and candidate.dex >= dexLimit
-            if not full and candidate.boss and weaken then match = candidate; break end
+            local full = (not S.ignoreDex) and not candidate.special
+                         and candidate.dex ~= nil and candidate.dex >= dexLimit
+            if not full and dexEligible(candidate, allowUnknown) and candidate.boss and weaken then match = candidate; break end
           end
         end
       end
@@ -2883,6 +2898,21 @@ function S.tick(mode, radius, dexLimit, waitSeconds, weaken, hpPct, allowUnknown
       return string.format("idle|特殊个体仅记录（%s【%s】）", tostring(row.name or ""), tostring(row.special or ""))
     end
     local catchable = tryCatchable(h, me)
+    local current = rowFromHandle(h, origin) or row
+    current.catchable = catchable
+    if (tonumber(current.pet_id) or 0) > 0 then
+      current.dex, current.dex_source = dexCount(current.pet_id, h)
+    else
+      current.dex, current.dex_source = nil, "unknown"
+    end
+    if not dexEligible(current, allowUnknown) then
+      S.visited["e" .. tostring(row.uuid)] = true
+      S.target = nil
+      S.phase = "idle"
+      return "idle|图鉴未知且不符合捕捉条件，跳过"
+    end
+    S.target = current
+    row = current
     if not catchable and not row.special and S.requireCatchable ~= false then
       S.visited["e" .. tostring(row.uuid)] = true
       S.target = nil
@@ -2901,11 +2931,8 @@ function S.tick(mode, radius, dexLimit, waitSeconds, weaken, hpPct, allowUnknown
       S.phase = "idle"
       return "idle|BOSS 需打残，已跳过"
     end
-    local current = rowFromHandle(h, origin)
-    if current then S.target = current end
-
     if not S.ignoreDex and not S.target.special and S.target.pet_id and S.target.pet_id > 0 then
-      local fresh = dexCount(S.target.pet_id, handleOf(S.target))
+      local fresh = S.target.dex
       if fresh and fresh >= dexLimit then
         S.visited[pointKey(S.target)] = true
         S.target = nil

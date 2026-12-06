@@ -6,7 +6,7 @@
 #include <utility>
 
 namespace kibo::i18n {
-inline constexpr std::array<std::pair<std::string_view, const char*>, 599> kSimpToTrad{{
+inline constexpr std::array<std::pair<std::string_view, const char*>, 600> kSimpToTrad{{
     {" · 最近失败：", " · 最近失敗："},
     {" 个对象，但其中没有奇波分组", " 個物件，但其中沒有奇波分組"},
     {" 个点完成，原地待机等待刷新", " 個點完成，原地待機等待刷新"},
@@ -144,6 +144,7 @@ inline constexpr std::array<std::pair<std::string_view, const char*>, 599> kSimp
     {"图鉴数据源：%s · petId %lld · 实体 %lld", "圖鑑資料來源：%s · petId %lld · 實體 %lld"},
     {"图鉴未满", "圖鑑未滿"},
     {"图鉴未满：只抓图鉴次数未满的奇波", "圖鑑未滿：只抓圖鑑次數未滿的奇波"},
+    {"图鉴未知且不符合捕捉条件，跳过", "圖鑑未知且不符合捕捉條件，跳過"},
     {"图鉴次数未知时也尝试", "圖鑑次數未知時也嘗試"},
     {"地图传送", "地圖傳送"},
     {"地图光标传送不可用（RectTransformUtility 未绑定），请改用坐标或采集传送", "地圖游標傳送不可用（RectTransformUtility 未綁定），請改用座標或採集傳送"},

@@ -11,7 +11,9 @@
 
 ## 版本结构（现行线 + 历史变体）
 
-**现行线：`kibo-1.2.6-tw-src/`**（基于 2572769996 的 **Kibo 1.2.6** 源码）。上游 1.2.6 **已吸收本整合早期的 i18n 框架**（`kibo_i18n_table.inc` 注释写明 adapted from the Taiwan integration），因此现行线相对官方 1.2.6 的改动（`patches/Kibo-1.2.6-TW-繁中化.patch`）**比以前小很多**，只剩增量在地化。详见下方「1.2.6 现行线」。预编译：`prebuilt/1.2.6/Kibo.Core.dll`。
+**现行线：`kibo-1.2.7-tw-src/`**（基于上游 [CarolBcsi/Kibo](https://github.com/CarolBcsi/Kibo) 的 **Kibo v1.2.7** 源码；CarolBcsi/Kibo 为 CabbirdAP/Kibo 的维护分支＝2572769996 维护线，源码现已公开）。上游 **已吸收本整合早期的 i18n 框架**（`kibo_i18n_table.inc` 注释写明 adapted from the Taiwan integration），因此现行线相对官方 v1.2.7 的改动（`patches/Kibo-1.2.7-TW-繁中化.patch`）**只剩增量在地化**。详见下方「1.2.7 现行线」。预编译：`prebuilt/1.2.7/Kibo.Core.dll`。
+
+> 上一版 1.2.6 保留可复原：补丁 `patches/Kibo-1.2.6-TW-繁中化.patch` ＋ 预编译 `prebuilt/1.2.6/Kibo.Core.dll`（对官方 1.2.6 套用）。
 
 **历史变体（保留备查，非现行）**：以下 A / B 为更早、基于不同捕捉底座的历史贡献（1.1.0 / 1.2.1 时期、上游尚未吸收 i18n 时的完整整合树），保留供对照，不再作为现行：
 
@@ -24,12 +26,14 @@
 
 ---
 
-## 1.2.6 现行线（相对官方 1.2.6 的改动）
+## 1.2.7 现行线（相对官方 v1.2.7 的改动）
 
-源码在 `kibo-1.2.6-tw-src/`，补丁 `patches/Kibo-1.2.6-TW-繁中化.patch`（对官方 1.2.6 干净源码 `git apply -p1`，已验证可干净套用），预编译 `prebuilt/1.2.6/Kibo.Core.dll`（6,400,512 bytes）。上游 1.2.6 已内建 i18n 框架与大部分繁简对照，故本 delta **仅 7 个文件**、i18n/UI 增量 ＋ 覆盖层字体偏好，**不含多段伤害的源码改动**：
+源码在 `kibo-1.2.7-tw-src/`，补丁 `patches/Kibo-1.2.7-TW-繁中化.patch`（对官方 CarolBcsi/Kibo v1.2.7 干净源码 `git apply -p1`，已验证可干净套用），预编译 `prebuilt/1.2.7/Kibo.Core.dll`（6,402,560 bytes）。上游已内建 i18n 框架与大部分繁简对照，故本 delta **仅 7 个文件**、i18n/UI 增量 ＋ 覆盖层字体偏好，**不含多段伤害的源码改动**，也**不改 `src/lua/capture.lua`**（上游 v1.2.7 对它的「未知图鉴捕捉筛选修复」原样保留）：
+
+> **v1.2.6 → v1.2.7 上游变更**：仅 `src/lua/capture.lua`（未知图鉴捕捉筛选修复）＋版本号。本整合**不动** capture.lua；其中新增的一句运行期状态文本（捕捉跳过未知图鉴）已登记进 i18n 对照表随表翻译（见下第 2 项），故 capture.lua 不进本 delta。
 
 1. `include/kibo/kibo_i18n.hpp` — **locale 默认反转**：改成「仅明确简体（`zh-CN` / `zh-Hans` / `zh-CN.UTF-8` / `zh-Hans-CN`）才切简体，其余（含启动器写入的 `"auto"`、`zh-Hant` 等）一律繁体」，避免启动器按系统地区把 `language` 写成 `auto` 时游戏内误显简体。
-2. `include/kibo/kibo_i18n_table.inc` — 对照表 **546 → 599 组**：补「大世界收集」页 44 组、星结卡卡名 9 组，另 1 处值修正（「重新整理时间到」→「刷新时间到」）；按 UTF-8 字节排序、同步数组大小。
+2. `include/kibo/kibo_i18n_table.inc` — 对照表 **546 → 600 组**：补「大世界收集」页 44 组、星结卡卡名 9 组、v1.2.7 新增的「执行状态」捕捉跳过未知图鉴状态句 1 组，另 1 处值修正（「重新整理时间到」→「刷新时间到」）；按 UTF-8 字节排序、同步数组大小。
 3. `include/kibo/menu.hpp` — 新增 `CardName(id)`：执行状态的星结卡格子在游戏未提供名称时，用 id 回退显示卡名（普通 / 奇特 / 珍贵 / 闪耀 / 鎏光 / 卓然 / 精美 / 出众 / 幻彩 的星结卡）。
 4. `src/menu_draw.inl` — 星结卡格子的标签 / 数量 / 提示改用 `displayName`（游戏名优先，回退 `CardName`，再回退 id）。
 5. `src/features/catch.cpp` — 全图扫描 `points_error` 的各片段以 `KT()` 包裹，修「执行状态」页的简体残留。
@@ -39,7 +43,7 @@
 > **字体**：覆盖层字体现为**源码改动**（见上第 7 项，`render.cpp` 改微软正黑粗体 msjhbd 优先）；繁中成品维持**不打包** `jf-openhuninn.ttf`（粉圆）。想走粉圆再自行放入字体档即可。
 > **多段伤害**：`battle.compatibility.profile.json` 与官方 1.2.6 **一致（未改）**，不在本 delta（上游已吸收）。
 
-> 测试状态：字体 msjhbd **已游戏实测、粗细 OK**；其余 i18n/UI 各项**尚未逐一游戏复测**（源码 / 补丁 / DLL 三者已验证一致，补丁可 `-p1` 干净套用于官方 1.2.6）。
+> 测试状态：字体 msjhbd 与 i18n/UI 各项在 **1.2.6 已游戏实测 OK**；1.2.7 相对 1.2.6 仅上游 capture.lua 捕捉筛选修复 ＋ 1 条状态句入表，**本版尚未再次游戏实测**（源码 / 补丁 / DLL 三者已验证一致，补丁可 `-p1` 干净套用于官方 v1.2.7）。
 
 ---
 
@@ -90,12 +94,12 @@
 - 工具链：Visual Studio 2026 BuildTools（MSVC x64）+ CMake + Ninja，配置 `RelWithDebInfo`
 - 预设见各版目录 `CMakePresets.json`；目标 `kibo_payload` → `Kibo.Core.dll`
 - 依赖经 CMake FetchContent 自动拉取（minhook / nlohmann_json 等）
-- `prebuilt/1.2.6/Kibo.Core.dll`（现行）与 `prebuilt/{A,B}/Kibo.Core.dll`（历史）为预编译产物（免编译，放入 Kibo 安装目录 `Kibo/` 替换同名文件即可）
-- `patches/` 为相对上游的 git-format 补丁，便于逐项 review；现行线用 `Kibo-1.2.6-TW-繁中化.patch`（对官方 1.2.6），其余为 A/B 历史补丁
+- `prebuilt/1.2.7/Kibo.Core.dll`（现行）、`prebuilt/1.2.6/Kibo.Core.dll`（上一版）与 `prebuilt/{A,B}/Kibo.Core.dll`（历史）为预编译产物（免编译，放入 Kibo 安装目录 `Kibo/` 替换同名文件即可）
+- `patches/` 为相对上游的 git-format 补丁，便于逐项 review；现行线用 `Kibo-1.2.7-TW-繁中化.patch`（对官方 v1.2.7），`Kibo-1.2.6-TW-繁中化.patch`（对官方 1.2.6）为上一版，其余为 A/B 历史补丁
 
 ## 授权与归属
 - 本仓库整体依 **AGPL-3.0-only** 授权（见 `LICENSE`），各版目录保留上游 `NOTICE` 与 `third_party/licenses/`。
 - **原项目**：Cabbird Team — [Kibo](https://github.com/CabbirdAP/Kibo)
 - **贡献者功能**：挖矿 / 定点捕捉 / 色框 — 夜雨（PR#21、spot-capture）、吴瞳
 - **繁中整合**（i18n 框架 / 繁中语言数据 / 粉圆字体 / 台服伤害兼容）：liuyuns2
-- **1.2.6 现行线**：上游 1.2.6 已吸收本整合的 i18n 框架；现行线为相对官方 1.2.6 的增量在地化（对照表补充 / 卡名 / 收集页 / 执行状态 / 启动器用词 / locale 默认繁体 / 覆盖层字体正黑粗体），整合：liuyuns2。基座 1.2.6 源码作者：2572769996（Yuhua Yang）。
+- **1.2.7 现行线**：上游（CarolBcsi/Kibo，＝2572769996 维护线）已吸收本整合的 i18n 框架；现行线为相对官方 v1.2.7 的增量在地化（对照表补充 / 卡名 / 收集页 / 执行状态 / 启动器用词 / locale 默认繁体 / 覆盖层字体正黑粗体），整合：liuyuns2。基座源码作者：2572769996（Yuhua Yang）。v1.2.6→v1.2.7 上游仅 capture.lua 捕捉筛选修复＋版本号，本整合未改 capture.lua。
