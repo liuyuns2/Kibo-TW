@@ -6,7 +6,7 @@
 #include <utility>
 
 namespace kibo::i18n {
-inline constexpr std::array<std::pair<std::string_view, const char*>, 600> kSimpToTrad{{
+inline constexpr std::array<std::pair<std::string_view, const char*>, 601> kSimpToTrad{{
     {" · 最近失败：", " · 最近失敗："},
     {" 个对象，但其中没有奇波分组", " 個物件，但其中沒有奇波分組"},
     {" 个点完成，原地待机等待刷新", " 個點完成，原地待機等待刷新"},
@@ -330,6 +330,7 @@ inline constexpr std::array<std::pair<std::string_view, const char*>, 600> kSimp
     {"放生资质：t1=天赋平平 t2=略有才能 t3=充满潜力 t4=天资出众 t5=天赋异禀", "放生資質：t1=天賦平平 t2=略有才能 t3=充滿潛力 t4=天資出眾 t5=天賦異稟"},
     {"无上限", "無上限"},
     {"无敌", "無敵"},
+    {"无瑕的星结卡", "無瑕的星結卡"},
     {"无限冲刺", "無限衝刺"},
     {"无限能量", "無限能量"},
     {"日志 ", "日誌 "},
