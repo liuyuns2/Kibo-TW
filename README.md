@@ -26,7 +26,7 @@
 
 ## 1.2.6 现行线（相对官方 1.2.6 的改动）
 
-源码在 `kibo-1.2.6-tw-src/`，补丁 `patches/Kibo-1.2.6-TW-繁中化.patch`（对官方 1.2.6 干净源码 `git apply -p1`，已验证可干净套用），预编译 `prebuilt/1.2.6/Kibo.Core.dll`（6,400,512 bytes）。上游 1.2.6 已内建 i18n 框架与大部分繁简对照，故本 delta **仅 6 个文件**、纯 i18n/UI 增量，**不含字体与多段伤害的源码改动**：
+源码在 `kibo-1.2.6-tw-src/`，补丁 `patches/Kibo-1.2.6-TW-繁中化.patch`（对官方 1.2.6 干净源码 `git apply -p1`，已验证可干净套用），预编译 `prebuilt/1.2.6/Kibo.Core.dll`（6,400,512 bytes）。上游 1.2.6 已内建 i18n 框架与大部分繁简对照，故本 delta **仅 7 个文件**、i18n/UI 增量 ＋ 覆盖层字体偏好，**不含多段伤害的源码改动**：
 
 1. `include/kibo/kibo_i18n.hpp` — **locale 默认反转**：改成「仅明确简体（`zh-CN` / `zh-Hans` / `zh-CN.UTF-8` / `zh-Hans-CN`）才切简体，其余（含启动器写入的 `"auto"`、`zh-Hant` 等）一律繁体」，避免启动器按系统地区把 `language` 写成 `auto` 时游戏内误显简体。
 2. `include/kibo/kibo_i18n_table.inc` — 对照表 **546 → 599 组**：补「大世界收集」页 44 组、星结卡卡名 9 组，另 1 处值修正（「重新整理时间到」→「刷新时间到」）；按 UTF-8 字节排序、同步数组大小。
@@ -34,11 +34,12 @@
 4. `src/menu_draw.inl` — 星结卡格子的标签 / 数量 / 提示改用 `displayName`（游戏名优先，回退 `CardName`，再回退 id）。
 5. `src/features/catch.cpp` — 全图扫描 `points_error` 的各片段以 `KT()` 包裹，修「执行状态」页的简体残留。
 6. `launcher/locales/host/zh-TW.json` — 启动器 host 繁中 38 处台湾用语校正（刷新 / 回呼 / 建置 / 配接器 / 重新载入 / 克制 / 行程 / 自订 / 背景 等）。
+7. `src/render.cpp` — **覆盖层字体改微软正黑粗体 msjhbd 优先**：`LoadFont()` 字体清单改为 `msjhbd → msjh → msyhbd → msyh → simhei → simsun`（微软正黑粗体优先、雅黑粗体/各 regular fallback），覆盖层文字更粗更清楚。注：此改动只影响**游戏内覆盖层**（Core.dll 的 ImGui），不影响启动器。
 
-> **字体**：1.2.6 的字体是**运行时偏好**、非源码改动 —— `src/render.cpp` 的 LoadFont 顺序与官方一致（系统 `msyh` 微软雅黑优先），本整合**未改该文件**（整树 diff 为 SAME）；繁中成品只是**不打包** `jf-openhuninn.ttf`（粉圆），让覆盖层走系统 msyh。想要粉圆再自行放入字体即可。
+> **字体**：覆盖层字体现为**源码改动**（见上第 7 项，`render.cpp` 改微软正黑粗体 msjhbd 优先）；繁中成品维持**不打包** `jf-openhuninn.ttf`（粉圆）。想走粉圆再自行放入字体档即可。
 > **多段伤害**：`battle.compatibility.profile.json` 与官方 1.2.6 **一致（未改）**，不在本 delta（上游已吸收）。
 
-> 测试状态：1.2.6 繁中**尚未游戏实测**（源码 / 补丁 / DLL 三者已验证一致，补丁可 `-p1` 干净套用于官方 1.2.6）。
+> 测试状态：字体 msjhbd **已游戏实测、粗细 OK**；其余 i18n/UI 各项**尚未逐一游戏复测**（源码 / 补丁 / DLL 三者已验证一致，补丁可 `-p1` 干净套用于官方 1.2.6）。
 
 ---
 
@@ -97,4 +98,4 @@
 - **原项目**：Cabbird Team — [Kibo](https://github.com/CabbirdAP/Kibo)
 - **贡献者功能**：挖矿 / 定点捕捉 / 色框 — 夜雨（PR#21、spot-capture）、吴瞳
 - **繁中整合**（i18n 框架 / 繁中语言数据 / 粉圆字体 / 台服伤害兼容）：liuyuns2
-- **1.2.6 现行线**：上游 1.2.6 已吸收本整合的 i18n 框架；现行线为相对官方 1.2.6 的增量在地化（对照表补充 / 卡名 / 收集页 / 执行状态 / 启动器用词 / locale 默认繁体），整合：liuyuns2。基座 1.2.6 源码作者：2572769996（Yuhua Yang）。
+- **1.2.6 现行线**：上游 1.2.6 已吸收本整合的 i18n 框架；现行线为相对官方 1.2.6 的增量在地化（对照表补充 / 卡名 / 收集页 / 执行状态 / 启动器用词 / locale 默认繁体 / 覆盖层字体正黑粗体），整合：liuyuns2。基座 1.2.6 源码作者：2572769996（Yuhua Yang）。

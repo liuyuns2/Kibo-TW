@@ -172,8 +172,8 @@ std::vector<unsigned char> LoadFont() {
     wchar_t directory[MAX_PATH]{};
     const UINT length = GetWindowsDirectoryW(directory, MAX_PATH);
     if (!length || length >= MAX_PATH) return {};
-    constexpr const wchar_t* names[]{L"\\Fonts\\msyh.ttc", L"\\Fonts\\msyhl.ttc",
-        L"\\Fonts\\simhei.ttf", L"\\Fonts\\simsun.ttc"};
+    constexpr const wchar_t* names[]{L"\\Fonts\\msjhbd.ttc", L"\\Fonts\\msjh.ttc",
+        L"\\Fonts\\msyhbd.ttc", L"\\Fonts\\msyh.ttc", L"\\Fonts\\simhei.ttf", L"\\Fonts\\simsun.ttc"};
     for (const auto* name : names) {
         auto bytes = ReadFontFile(std::wstring(directory) + name);
         if (!bytes.empty()) return bytes;
