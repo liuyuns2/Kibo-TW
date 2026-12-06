@@ -1,0 +1,14 @@
+/* Launcher resources, ported from Anomaly's apps/launcher/AnomalyLauncher.rc.in.
+ *
+ * 101 RCDATA -- the original full-resolution product artwork. The launcher
+ *               draws a 48 logical pixel mark, so the 32px host header asset
+ *               would be magnified even at 100% DPI. LoadLogo builds mipmaps
+ *               from this source for the actual caption size and DPI.
+ * 201 ICON   -- the window and taskbar icon, used as kIconResourceId for the window class.
+ *
+ * The absolute paths are injected by CMake's configure_file(@ONLY) from
+ * file(TO_CMAKE_PATH ...), because rc.exe resolves relative paths against its own working
+ * directory rather than the source tree.
+ */
+101 RCDATA "@CABBIRD_LAUNCHER_LOGO_PATH@"
+201 ICON "@CABBIRD_LAUNCHER_ICON_PATH@"

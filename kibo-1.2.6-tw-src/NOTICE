@@ -1,0 +1,26 @@
+Kibo 1.0.0
+Author: Cabbird Team
+Repository: https://github.com/CabbirdAP/Kibo
+
+License: AGPL-3.0-only; see LICENSE.
+
+The launcher, manual mapper, Core ABI and exception bridge originate from Cabbird.
+Kibo uses separate bootstrap export names while retaining the ABI layout and mapping procedure.
+Source: https://github.com/CabbirdAP/Cabbird
+Upstream notice: third_party/licenses/Cabbird-NOTICE.txt
+
+Third-party components:
+  Dear ImGui 1.91.9b — https://github.com/ocornut/imgui — MIT
+  MinHook 1.3.4 — https://github.com/TsudaKageyu/minhook — BSD-2-Clause
+  nlohmann/json 3.11.3 — https://github.com/nlohmann/json — MIT
+  miniz 3.0.2 — https://github.com/richgel999/miniz — MIT
+  Noto Sans CJK SC Regular 2.004 — https://github.com/notofonts/noto-cjk — OFL-1.1
+  jf open huninn 2.1 — https://github.com/justfont/open-huninn-font — OFL-1.1
+
+Traditional Chinese UI translations and the initial Core i18n implementation
+were contributed by liuyuns2 in the Kibo 1.2.1 TW integration package.
+Starlink card icons, rarity frames and prismatic frames are integrated from
+that package's A/B sources and patches, with contributions credited there to
+夜雨 and 吴瞳. The nine bundled card images originate from the game.
+
+Full third-party license texts are included in third_party/licenses/.

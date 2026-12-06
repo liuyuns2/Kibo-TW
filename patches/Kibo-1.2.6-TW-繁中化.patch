@@ -1,0 +1,639 @@
+--- a/include/kibo/kibo_i18n.hpp
++++ b/include/kibo/kibo_i18n.hpp
+@@ -9,7 +9,13 @@
+ inline Locale g_locale = Locale::ZhCn;
+ 
+ inline void SetLocaleFromName(std::string_view name) noexcept {
+-    g_locale = name == "zh-TW" ? Locale::ZhTw : Locale::ZhCn;
++    // TW build: only an explicit Simplified preference selects Simplified; every
++    // other value (including the launcher's "auto", zh-Hant/zh-HK, en-US, empty,
++    // or anything unknown) falls back to Traditional so the overlay never reverts.
++    g_locale = (name == "zh-CN" || name == "zh-Hans" || name == "zh-CN.UTF-8" ||
++                name == "zh-Hans-CN")
++                   ? Locale::ZhCn
++                   : Locale::ZhTw;
+ }
+ 
+ // Keep Simplified literals and untranslated fallback text unchanged. The sorted
+--- a/include/kibo/kibo_i18n_table.inc
++++ b/include/kibo/kibo_i18n_table.inc
+@@ -6,7 +6,7 @@
+ #include <utility>
+ 
+ namespace kibo::i18n {
+-inline constexpr std::array<std::pair<std::string_view, const char*>, 546> kSimpToTrad{{
++inline constexpr std::array<std::pair<std::string_view, const char*>, 599> kSimpToTrad{{
+     {" · 最近失败：", " · 最近失敗："},
+     {" 个对象，但其中没有奇波分组", " 個物件，但其中沒有奇波分組"},
+     {" 个点完成，原地待机等待刷新", " 個點完成，原地待機等待刷新"},
+@@ -41,12 +41,18 @@
+     {"一键收取全部产出", "一鍵收取全部產出"},
+     {"一键日常与全奖励", "一鍵日常與全獎勵"},
+     {"一键解密附近", "一鍵解密附近"},
++    {"上一大区域", "上一大區域"},
++    {"下一大区域", "下一大區域"},
+     {"不抓 BOSS（推荐）", "不抓 BOSS（推薦）"},
+     {"两次投掷间隔", "兩次投擲間隔"},
+     {"两次捕捉间隔", "兩次捕捉間隔"},
+     {"主角装扮解锁", "主角裝扮解鎖"},
++    {"乌咪", "烏咪"},
+     {"书籍 / 探索语音", "書籍 / 探索語音"},
++    {"仅当前所在大区域支持查看探索明细", "僅當前所在大區域支援查看探索明細"},
+     {"仅显示未收集 / 可采集", "僅顯示未收集 / 可採集"},
++    {"仅未收集", "僅未收集"},
++    {"仅稀有", "僅稀有"},
+     {"任务传送", "任務傳送"},
+     {"任务推进（扩展）", "任務推進（擴充套件）"},
+     {"任务道具", "任務道具"},
+@@ -64,6 +70,7 @@
+     {"保存当前坐标", "儲存當前座標"},
+     {"保存配置", "儲存配置"},
+     {"修复机关", "修復機關"},
++    {"候选", "候選"},
+     {"停止任务推进", "停止任務推進"},
+     {"停止捕捉必须在 Unity 游戏线程", "停止捕捉必須在 Unity 遊戲執行緒"},
+     {"停止自动探索", "停止自動探索"},
+@@ -85,6 +92,7 @@
+     {"农田与建筑生产倒计时", "農田與建築生產倒計時"},
+     {"农田：生长 %d · 需水 %d · 可收 %d · 空地 %d", "農田：生長 %d · 需水 %d · 可收 %d · 空地 %d"},
+     {"准备中", "準備中"},
++    {"出众的星结卡", "出眾的星結卡"},
+     {"击杀异色 / 特殊奇波", "擊殺異色 / 特殊奇波"},
+     {"击杀扫描半径", "擊殺掃描半徑"},
+     {"击杀闪光奇波", "擊殺閃光奇波"},
+@@ -92,7 +100,7 @@
+     {"删除", "刪除"},
+     {"到点后等待加载", "到點後等待載入"},
+     {"制作脚本命令（{result} 会替换成结果文件路径）", "製作腳本命令（{result} 會替換成結果檔案路徑）"},
+-    {"刷新时间到，开始下一轮名单捕捉", "重新整理時間到，開始下一輪名單捕捉"},
++    {"刷新时间到，开始下一轮名单捕捉", "刷新時間到，開始下一輪名單捕捉"},
+     {"前往待机点", "前往待機點"},
+     {"前往目标 %.1f , %.1f , %.1f", "前往目標 %.1f , %.1f , %.1f"},
+     {"剧情", "劇情"},
+@@ -104,8 +112,10 @@
+     {"剧情跳过", "劇情跳過"},
+     {"剧情速度", "劇情速度"},
+     {"加载配置", "載入配置"},
++    {"区域 ", "區域 "},
+     {"区域传送点", "區域傳送點"},
+     {"协议等待回执", "協議等待回執"},
++    {"卓然的星结卡", "卓然的星結卡"},
+     {"单次最大目标", "單次最大目標"},
+     {"卡任务强制自救（刷新丢失物件并补推）", "卡任務強制自救（刷新丟失物件並補推）"},
+     {"卡死脱困与自救", "卡死脫困與自救"},
+@@ -113,7 +123,9 @@
+     {"原生隐身", "原生隱身"},
+     {"去虚化", "去虛化"},
+     {"取消待结算解密", "取消待結算解密"},
++    {"变体", "變體"},
+     {"可用星结卡 ID（逗号分隔，留空=全部可用）", "可用星結卡 ID（逗號分隔，留空=全部可用）"},
++    {"可破坏", "可破壞"},
+     {"可破坏物", "可破壞物"},
+     {"同一只最多尝试", "同一隻最多嘗試"},
+     {"名单模式待机：%llu 分 %02llu 秒", "名單模式待機：%llu 分 %02llu 秒"},
+@@ -151,6 +163,7 @@
+     {"大地图光标传送不可用（UnityEngine.Screen 未绑定），请改用坐标或采集传送", "大地圖游標傳送不可用（UnityEngine.Screen 未綁定），請改用座標或採集傳送"},
+     {"大地图光标坐标", "大地圖游標座標"},
+     {"失败", "失敗"},
++    {"头目", "頭目"},
+     {"奇波分组有 ", "奇波分組有 "},
+     {"奇波刷新点", "奇波刷新點"},
+     {"奇波图鉴", "奇波圖鑑"},
+@@ -160,6 +173,8 @@
+     {"奇波数量达到阈值，直接转杀怪", "奇波數量達到閾值，直接轉殺怪"},
+     {"奇波栖息区", "奇波棲息區"},
+     {"奇波皮肤解锁", "奇波皮膚解鎖"},
++    {"奇波解谜", "奇波解謎"},
++    {"奇特的星结卡", "奇特的星結卡"},
+     {"委托商店", "委託商店"},
+     {"完结自动领奖", "完結自動領獎"},
+     {"定点捕捉", "定點捕捉"},
+@@ -189,6 +204,8 @@
+     {"导出奇波名单", "匯出奇波名單"},
+     {"导出点位 JSON", "匯出點位 JSON"},
+     {"导出特殊记录", "匯出特殊記錄"},
++    {"小区域", "小區域"},
++    {"小地图指引", "小地圖指引"},
+     {"屏蔽全部游戏提示弹窗", "遮蔽全部遊戲提示彈窗"},
+     {"屏蔽战斗大招抢镜头", "遮蔽戰鬥大招搶鏡頭"},
+     {"属性解谜", "屬性解謎"},
+@@ -204,6 +221,7 @@
+     {"已删除第 %d 个点，剩 %d 个", "已刪除第 %d 個點，剩 %d 個"},
+     {"已到达目标点", "已到達目標點"},
+     {"已到达矿点，等待破坏…", "已到達礦點，等待破壞…"},
++    {"已发现", "已發現"},
+     {"已导入点位", "已匯入點位"},
+     {"已导出奇波名字到 catch-targets.json", "已匯出奇波名字到 catch-targets.json"},
+     {"已导出点位到 spot-points-export.json（可改完再导入）", "已匯出點位到 spot-points-export.json（可改完再匯入）"},
+@@ -212,10 +230,12 @@
+     {"已抓 %lld / %d · 已满不传送", "已抓 %lld / %d · 已滿不傳送"},
+     {"已挂钩 · 抛竿后自动连钓", "已掛鉤 · 拋竿後自動連釣"},
+     {"已提交传送", "已提交傳送"},
++    {"已星结", "已星結"},
+     {"已更新捕捉目标", "已更新捕捉目標"},
+     {"已注入游戏", "已注入遊戲"},
+     {"已清空当前世界的记录点", "已清空當前世界的記錄點"},
+     {"已清除待机点", "已清除待機點"},
++    {"已解锁", "已解鎖"},
+     {"已记录待机点（每轮抓完后会飞到这附近等待刷新）", "已記錄待機點（每輪抓完後會飛到這附近等待刷新）"},
+     {"已记录第 %d 个点（最后一个是待机点）", "已記錄第 %d 個點（最後一個是待機點）"},
+     {"已请求刷新附近奇波", "已請求刷新附近奇波"},
+@@ -224,9 +244,11 @@
+     {"帧率", "幀率"},
+     {"帧率上限", "幀率上限"},
+     {"常规与地图", "常規與地圖"},
++    {"幻彩的星结卡", "幻彩的星結卡"},
+     {"应用", "應用"},
+     {"建筑 #", "建築 #"},
+     {"建筑自动收取", "建築自動收取"},
++    {"建造增效设施", "建造增效設施"},
+     {"开启全角色解锁", "開啟全角色解鎖"},
+     {"开启剧情专注模式（关闭所有干扰剧情的功能）", "開啟劇情專注模式（關閉所有干擾劇情的功能）"},
+     {"开启后直接在游戏官方界面穿戴即可，自动本地拦截发包并写入 skins.cfg，下次登录自动恢复。", "開啟後直接在遊戲官方介面穿戴即可，自動本地攔截髮包並寫入 skins.cfg，下次登入自動恢復。"},
+@@ -236,15 +258,19 @@
+     {"强制破防", "強制破防"},
+     {"强制脱战", "強制脫戰"},
+     {"强敌奇波", "強敵奇波"},
++    {"强敌挑战", "強敵挑戰"},
+     {"当前世界 %lld 个点（最后一个是待机点）", "當前世界 %lld 個點（最後一個是待機點）"},
+     {"当前地图探索全自动毕业", "當前地圖探索全自動畢業"},
+     {"当前总开关或剧情专注模式不允许执行此操作", "當前總開關或劇情專注模式不允許執行此操作"},
++    {"当前没有探测到奇波点位", "當前沒有探測到奇波點位"},
+     {"当前没有进行中的工作台 / 建筑生产队列", "當前沒有進行中的工作台 / 建築生產佇列"},
+     {"当前目标 %s · 图鉴次数未知", "當前目標 %s · 圖鑑次數未知"},
+     {"当前目标 %s · 已抓 %lld / %d", "當前目標 %s · 已抓 %lld / %d"},
+     {"当前目标 %s · 已抓 %lld / %d\n", "當前目標 %s · 已抓 %lld / %d\n"},
+     {"当前目标 %s（刷新点，未锁定实体）\n", "當前目標 %s（刷新點，未鎖定實體）\n"},
++    {"当前筛选下没有条目", "當前篩選下沒有條目"},
+     {"当前筛选条件下没有匹配的点位", "當前篩選條件下沒有匹配的點位"},
++    {"当前附近没有探测到稀有奇波", "當前附近沒有探測到稀有奇波"},
+     {"当前鱼饵不匹配钓点", "當前魚餌不匹配釣點"},
+     {"待传送", "待傳送"},
+     {"待机", "待機"},
+@@ -254,6 +280,7 @@
+     {"快捷制作台", "快捷製作台"},
+     {"怪物不主动攻击", "怪物不主動攻擊"},
+     {"总开关已关", "總開關已關"},
++    {"总探索度", "總探索度"},
+     {"恢复主角装扮", "恢復主角裝扮"},
+     {"战斗", "戰鬥"},
+     {"手动", "手動"},
+@@ -266,6 +293,7 @@
+     {"抓到后确认真的进了图鉴", "抓到後確認真的進了圖鑑"},
+     {"抓取记录（左：普通 · 右：特殊，最近 50 条）", "抓取記錄（左：普通 · 右：特殊，最近 50 條）"},
+     {"抓取记录（最近 50 条 · 显示 20 行可滚动）", "抓取記錄（最近 50 條 · 顯示 20 行可滾動）"},
++    {"拍照点", "拍照點"},
+     {"拾取范围", "拾取範圍"},
+     {"拾取间隔", "拾取間隔"},
+     {"指定全图", "指定全圖"},
+@@ -287,6 +315,8 @@
+     {"捕捉：尝试 %lld · 成功 %lld · 失败 %lld%s%s", "捕捉：嘗試 %lld · 成功 %lld · 失敗 %lld%s%s"},
+     {"探测 ", "探測 "},
+     {"探测失败", "探測失敗"},
++    {"探索挑战", "探索挑戰"},
++    {"探索明细", "探索明細"},
+     {"推进当前任务目标", "推進當前任務目標"},
+     {"提前返回记录点", "提前返回記錄點"},
+     {"搜索 / 到达半径", "搜尋 / 到達半徑"},
+@@ -310,10 +340,14 @@
+     {"星结卡 ID（0=自动取游戏当前）", "星結卡 ID（0=自動取遊戲當前）"},
+     {"星结卡低于这个值就制作", "星結卡低於這個值就製作"},
+     {"星结卡零冷却", "星結卡零冷卻"},
++    {"星结奇波", "星結奇波"},
+     {"星结道具 %lld（%s）· 持有 %lld · 全图奇波点位 %lld · 采样 %.1f 秒前", "星結道具 %lld（%s）· 持有 %lld · 全圖奇波點位 %lld · 取樣 %.1f 秒前"},
++    {"星脉激活", "星脈激活"},
+     {"星脉节点", "星脈節點"},
+     {"普通/BOSS 击杀，特殊（非 BOSS）捕捉；跑完同样按阈值放生/制作。", "普通/BOSS 擊殺，特殊（非 BOSS）捕捉；跑完同樣按閾值放生/製作。"},
++    {"普通的星结卡", "普通的星結卡"},
+     {"暂无", "暫無"},
++    {"暂无分区统计", "暫無分區統計"},
+     {"暂无可领奖励", "暫無可領獎勵"},
+     {"暂无记录", "暫無記錄"},
+     {"暂无记录（开启后遇到选中类型的特殊个体会记录在这里）", "暫無記錄（開啟後遇到選中類型的特殊個體會記錄在這裡）"},
+@@ -327,13 +361,16 @@
+     {"更换运行时时请先停止捕捉", "更換執行時時請先停止捕捉"},
+     {"朝向箭头", "朝向箭頭"},
+     {"木宝箱", "木寶箱"},
++    {"未发现", "未發現"},
+     {"未开始", "未開始"},
+     {"未找到制作程序或配置命令", "未找到製作程式或設定命令"},
+     {"未找到放生程序或配置命令", "未找到放生程式或設定命令"},
++    {"未星结", "未星結"},
+     {"未知的捕捉文本设置项", "未知的捕捉文字設定項"},
+     {"未知的捕捉界面指令", "未知的捕捉介面指令"},
+     {"未知的捕捉设置项", "未知的捕捉設定項"},
+     {"未绑定", "未綁定"},
++    {"未解锁", "未解鎖"},
+     {"未识别奇波", "未識別奇波"},
+     {"本图扫描结果为空（该场景没有可扫描对象）", "本圖掃描結果為空（該場景沒有可掃描物件）"},
+     {"本次击杀 %lld 只", "本次擊殺 %lld 隻"},
+@@ -354,6 +391,7 @@
+     {"每轮交互数", "每輪互動數"},
+     {"没有可挖的矿了，返回记录点", "沒有可挖的礦了，返回記錄點"},
+     {"没有找到可用矿点", "沒有找到可用礦點"},
++    {"没有符合筛选条件的已确认未收集条目", "沒有符合篩選條件的已確認未收集條目"},
+     {"沿途书籍语音", "沿途書籍語音"},
+     {"注册表上次", "登錄檔上次"},
+     {"添加", "新增"},
+@@ -381,6 +419,8 @@
+     {"特殊个体记录已清空", "特殊個體記錄已清空"},
+     {"特殊个体记录（手动抓取）", "特殊個體記錄（手動抓取）"},
+     {"特殊捕获：", "特殊捕獲："},
++    {"状态", "狀態"},
++    {"珍贵的星结卡", "珍貴的星結卡"},
+     {"生产中", "生產中"},
+     {"用库存最多的种子播种", "用庫存最多的種子播種"},
+     {"由 Cabbird Team 开发", "由 Cabbird Team 開發"},
+@@ -393,10 +433,12 @@
+     {"登录页自动进入游戏", "登入頁自動進入遊戲"},
+     {"白银宝箱", "白銀寶箱"},
+     {"皮肤", "皮膚"},
++    {"目标名 · 42m", "目標名 · 42m"},
+     {"目标类别（1 蛋 / 2 特殊 / 3 全部）", "目標類別（1 蛋 / 2 特殊 / 3 全部）"},
+     {"瞬移到任务目标", "瞬移到任務目標"},
+     {"瞬移后延迟", "瞬移後延遲"},
+     {"矿点已破坏，前往下一个", "礦點已破壞，前往下一個"},
++    {"矿石", "礦石"},
+     {"矿石 / 破坏物", "礦石 / 破壞物"},
+     {"矿石/采集", "礦石/採集"},
+     {"秒杀半径", "秒殺半徑"},
+@@ -410,8 +452,10 @@
+     {"立即制作（测试）", "立即製作（測試）"},
+     {"立即放生（测试）", "立即放生（測試）"},
+     {"立即跳过", "立即跳過"},
++    {"等待地图同步", "等待地圖同步"},
+     {"等待已有角色列表加载，请稍候", "等待已有角色列表載入，請稍候"},
+     {"等待已有角色的属性数据加载，加载完成后自动继续", "等待已有角色的屬性資料載入，載入完成後自動繼續"},
++    {"等待探索明细同步", "等待探索明細同步"},
+     {"等待时自动挖矿（当前世界）", "等待時自動挖礦（當前世界）"},
+     {"等待期挖矿失败：", "等待期挖礦失敗："},
+     {"等待期挖矿：没有可用矿点或传送不可用", "等待期挖礦：沒有可用礦點或傳送不可用"},
+@@ -420,11 +464,14 @@
+     {"等待游戏世界元数据", "等待遊戲世界後設資料"},
+     {"等待游戏世界切换完成", "等待遊戲世界切換完成"},
+     {"等待游戏世界生命周期字段", "等待遊戲世界生命週期欄位"},
++    {"等待游戏同步官方探索数据", "等待遊戲同步官方探索資料"},
+     {"等待游戏连接", "等待遊戲連線"},
+     {"等待角色配置数据加载，加载完成后自动继续", "等待角色配置資料載入，載入完成後自動繼續"},
+     {"等待进入游戏世界", "等待進入遊戲世界"},
+     {"等待进入钓鱼界面", "等待進入釣魚介面"},
+     {"等待连接", "等待連線"},
++    {"类型", "類型"},
++    {"精美的星结卡", "精美的星結卡"},
+     {"纯净原版", "純淨原版"},
+     {"结算中", "結算中"},
+     {"结算延时（防风控）", "結算延時（防風控）"},
+@@ -479,6 +526,7 @@
+     {"设置", "設定"},
+     {"请先打开游戏大地图", "請先開啟遊戲大地圖"},
+     {"请填写奇波名称", "請填寫奇波名稱"},
++    {"读取官方探索数据失败", "讀取官方探索資料失敗"},
+     {"读取当前位置", "讀取當前位置"},
+     {"读取雷达结果", "讀取雷達結果"},
+     {"货币", "貨幣"},
+@@ -497,6 +545,7 @@
+     {"运行中", "執行中"},
+     {"运行提示", "執行提示"},
+     {"运行状态", "執行狀態"},
++    {"进入大世界后可查看当前区域探索明细", "進入大世界後可查看當前區域探索明細"},
+     {"进入大世界后自动扫描当前地图全部收集点", "進入大世界後自動掃描當前地圖全部收集點"},
+     {"进入大世界后自动检测附近已加载的解密玩法", "進入大世界後自動檢測附近已載入的解密玩法"},
+     {"进入大世界或家园后自动同步农田与建筑队列", "進入大世界或家園後自動同步農田與建築佇列"},
+@@ -515,6 +564,7 @@
+     {"重置已访问", "重置已訪問"},
+     {"重置跳过", "重置跳過"},
+     {"野生奇波点", "野生奇波點"},
++    {"鎏光的星结卡", "鎏光的星結卡"},
+     {"钓鱼点", "釣魚點"},
+     {"钓鱼特殊", "釣魚特殊"},
+     {"铁宝箱", "鐵寶箱"},
+@@ -525,6 +575,8 @@
+     {"闪光奇波", "閃光奇波"},
+     {"闪光异色", "閃光異色"},
+     {"闪光星彩", "閃光星彩"},
++    {"闪耀", "閃耀"},
++    {"闪耀的星结卡", "閃耀的星結卡"},
+     {"防卡死 · 已关闭", "防卡死 · 已關閉"},
+     {"防卡死 · 已开启", "防卡死 · 已開啟"},
+     {"阶段 ", "階段 "},
+@@ -547,6 +599,7 @@
+     {"领取探索奖励", "領取探索獎勵"},
+     {"领取附近奖励", "領取附近獎勵"},
+     {"领奖", "領獎"},
++    {"风", "風"},
+     {"鱼饵不足，已自动停止", "魚餌不足，已自動停止"},
+     {"黄昏 18:00", "黃昏 18:00"},
+     {"黄金宝箱", "黃金寶箱"},
+--- a/include/kibo/menu.hpp
++++ b/include/kibo/menu.hpp
+@@ -32,6 +32,23 @@
+     }
+ }
+ inline bool CardIsPrismatic(int id) { return id == 1000091; }
++// Fallback display name for a star card id, used when the game did not supply
++// a name (ballName empty). Returns a Simplified key so i18n::Translate maps it
++// to Traditional on the TW build; nullptr for an unknown id.
++inline const char* CardName(long long id) {
++    switch (id) {
++    case 1000001: return "\xE6\x99\xAE\xE9\x80\x9A\xE7\x9A\x84\xE6\x98\x9F\xE7\xBB\x93\xE5\x8D\xA1"; // 普通的星结卡
++    case 1000002: return "\xE5\xA5\x87\xE7\x89\xB9\xE7\x9A\x84\xE6\x98\x9F\xE7\xBB\x93\xE5\x8D\xA1"; // 奇特的星结卡
++    case 1000003: return "\xE7\x8F\x8D\xE8\xB4\xB5\xE7\x9A\x84\xE6\x98\x9F\xE7\xBB\x93\xE5\x8D\xA1"; // 珍贵的星结卡
++    case 1000004: return "\xE9\x97\xAA\xE8\x80\x80\xE7\x9A\x84\xE6\x98\x9F\xE7\xBB\x93\xE5\x8D\xA1"; // 闪耀的星结卡
++    case 1000005: return "\xE9\x8E\x8F\xE5\x85\x89\xE7\x9A\x84\xE6\x98\x9F\xE7\xBB\x93\xE5\x8D\xA1"; // 鎏光的星结卡
++    case 1000006: return "\xE5\x8D\x93\xE7\x84\xB6\xE7\x9A\x84\xE6\x98\x9F\xE7\xBB\x93\xE5\x8D\xA1"; // 卓然的星结卡
++    case 1000007: return "\xE7\xB2\xBE\xE7\xBE\x8E\xE7\x9A\x84\xE6\x98\x9F\xE7\xBB\x93\xE5\x8D\xA1"; // 精美的星结卡
++    case 1000008: return "\xE5\x87\xBA\xE4\xBC\x97\xE7\x9A\x84\xE6\x98\x9F\xE7\xBB\x93\xE5\x8D\xA1"; // 出众的星结卡
++    case 1000091: return "\xE5\xB9\xBB\xE5\xBD\xA9\xE7\x9A\x84\xE6\x98\x9F\xE7\xBB\x93\xE5\x8D\xA1"; // 幻彩的星结卡
++    default: return nullptr;
++    }
++}
+ inline void DrawRainbowBorder(ImDrawList* draw, ImVec2 a, ImVec2 b, float thickness) {
+     const float phase = static_cast<float>(ImGui::GetTime()) * .18f;
+     constexpr int segments = 72;
+--- a/launcher/locales/host/zh-TW.json
++++ b/launcher/locales/host/zh-TW.json
+@@ -58,7 +58,7 @@
+     "settings.repositories.toggle_hint": "啟用或停用該插件源",
+     "settings.repositories.remove": "移除插件源",
+     "settings.repositories.add": "新增插件源",
+-    "settings.repositories.apply": "應用並重新整理",
++    "settings.repositories.apply": "應用並刷新",
+     "settings.repositories.reset": "重置",
+     "settings.repositories.applied": "第三方插件源已更新",
+     "settings.repositories.apply_failed": "更新失敗：{0}",
+@@ -80,7 +80,7 @@
+     "common.state": "狀態",
+     "common.name": "名稱",
+     "common.author": "作者",
+-    "common.callback": "回撥",
++    "common.callback": "回呼",
+     "common.calls": "呼叫",
+     "common.faults": "故障",
+     "common.slow": "慢呼叫",
+@@ -155,7 +155,7 @@
+     "plugins.updates.up_to_date": "已安裝插件均為最新版本",
+     "plugins.repository.no_match": "倉庫中沒有與當前搜尋匹配的插件",
+     "plugins.repository.cached_browse_only": "快取目錄僅供瀏覽",
+-    "plugins.repository.refresh": "重新整理倉庫",
++    "plugins.repository.refresh": "刷新倉庫",
+     "plugins.actions.more": "更多插件操作",
+     "plugins.actions.reload_all": "全部重新載入",
+     "plugins.actions.reload_all_pending": "全部重新載入操作正在進行中",
+@@ -175,8 +175,8 @@
+     "plugins.details.validated": "已驗證",
+     "plugins.details.missing": "缺失",
+     "plugins.details.published_services": "已釋出服務",
+-    "plugins.details.no_published_services": "沒有已釋出的介面卡服務",
+-    "plugins.details.build_details": "構建詳情",
++    "plugins.details.no_published_services": "沒有已釋出的配接器服務",
++    "plugins.details.build_details": "建置詳情",
+     "plugins.details.build_id": "Build ID",
+     "plugins.details.profile_source": "Profile 來源",
+     "plugins.details.profile_hash": "Profile 雜湊",
+@@ -187,11 +187,11 @@
+     "repository.uninstall.provider_unavailable": "倉庫解除安裝服務不可用",
+     "repository.uninstall.queued": "插件解除安裝已排隊",
+     "repository.uninstall.failed": "插件解除安裝失敗：{0}",
+-    "repository.refresh.queued": "倉庫重新整理已排隊",
+-    "repository.refresh.failed": "倉庫重新整理失敗：{0}",
++    "repository.refresh.queued": "倉庫刷新已排隊",
++    "repository.refresh.failed": "倉庫刷新失敗：{0}",
+     "diagnostics.overview.recent_faults": "近期故障",
+     "diagnostics.overview.runtime": "Runtime",
+-    "diagnostics.overview.process": "程序",
++    "diagnostics.overview.process": "行程",
+     "diagnostics.overview.installed_running_issues": "已安裝 / 執行中 / 問題",
+     "diagnostics.overview.no_recent_faults": "沒有近期服務故障",
+     "diagnostics.overview.recent_operations": "近期操作",
+@@ -205,8 +205,8 @@
+     "diagnostics.logs.buffered_records": "已緩衝 {0} 條記錄",
+     "diagnostics.logs.selected_record": "所選記錄",
+     "diagnostics.logs.select_record": "請選擇一條日誌記錄以檢視完整訊息",
+-    "diagnostics.performance.selected_callback": "所選回撥",
+-    "diagnostics.performance.select_callback": "請選擇一行以檢視 generation 和回撥預算",
++    "diagnostics.performance.selected_callback": "所選回呼",
++    "diagnostics.performance.select_callback": "請選擇一行以檢視 generation 和回呼預算",
+     "diagnostics.performance.generation": "Generation g{0}",
+     "diagnostics.performance.update_budget": "Update 預算：2.000 ms",
+     "diagnostics.performance.draw_budget": "Draw 預算：4.000 ms",
+@@ -232,19 +232,19 @@
+     "developer.plugin.current_abi": "當前 ABI / g{0}",
+     "developer.plugin.package": "包",
+     "developer.plugin.id": "插件 ID",
+-    "developer.plugin.callback_budget": "回撥預算：Update 2.000 ms / Draw 4.000 ms",
++    "developer.plugin.callback_budget": "回呼預算：Update 2.000 ms / Draw 4.000 ms",
+     "developer.ipc.endpoint": "端點",
+     "developer.ipc.role": "角色",
+     "developer.ipc.consumers": "使用者",
+     "developer.ipc.failures_timeouts": "失敗 / 超時",
+     "developer.ipc.subscriptions_pending": "訂閱 / 等待中",
+     "developer.logs.raw_records_hint": "原始事件記錄按穩定插件 ID 篩選",
+-    "developer.unity.exact_build_hint": "用於開發者診斷的精確構建解析狀態",
++    "developer.unity.exact_build_hint": "用於開發者診斷的精確建置解析狀態",
+     "developer.unity.level": "級別：{0}",
+     "developer.unity.reason": "原因：{0}",
+     "developer.unity.no_provider": "無相容性服務",
+     "developer.unity.matrix": "矩陣",
+-    "developer.unity.build": "構建",
++    "developer.unity.build": "建置",
+     "settings.search_hint": "搜尋設定",
+     "settings.revision": "修訂版 {0}",
+     "settings.provider_unavailable": "提供者不可用",
+@@ -261,7 +261,7 @@
+     "settings.palette.aurora": "極光",
+     "settings.palette.ember": "餘燼",
+     "settings.palette.paper": "紙張",
+-    "settings.palette.custom": "自定義",
++    "settings.palette.custom": "自訂",
+     "settings.interface.custom_accent": "強調色",
+     "settings.interface.custom_accent_hint": "用於高亮、選中狀態和活動控制元件",
+     "settings.interface.custom_text": "文字顏色",
+@@ -273,11 +273,11 @@
+     "settings.interface.custom_border": "邊框顏色",
+     "settings.interface.custom_border_hint": "用於分隔線和控制元件描邊",
+     "settings.interface.scale": "介面縮放",
+-    "settings.interface.scale_hint": "重新構建字型和佈局",
++    "settings.interface.scale_hint": "重新建置字型和佈局",
+     "settings.interface.opacity": "視窗不透明度",
+     "settings.interface.opacity_hint": "儲存更改前僅預覽",
+     "settings.interface.reduce_motion": "減少動效",
+-    "settings.interface.reduce_motion_hint": "使用剋制的介面過渡效果",
++    "settings.interface.reduce_motion_hint": "使用克制的介面過渡效果",
+     "settings.interface.remember_last_page": "記住上次頁面",
+     "settings.interface.remember_last_page_hint": "下次啟動時恢復上次開啟的頁面",
+     "settings.input.menu_toggle": "選單切換鍵",
+@@ -297,9 +297,9 @@
+     "settings.updates.channel": "更新通道",
+     "settings.option.stable": "穩定版",
+     "settings.option.preview": "預覽版",
+-    "settings.option.nightly": "每日構建版",
++    "settings.option.nightly": "每日建置版",
+     "settings.updates.automatic": "自動檢查更新",
+-    "settings.updates.automatic_hint": "啟動時安排倉庫重新整理",
++    "settings.updates.automatic_hint": "啟動時安排倉庫刷新",
+     "settings.updates.include_disabled": "更新已禁用插件",
+     "settings.updates.include_disabled_hint": "在更新計劃中包含已禁用的包",
+     "settings.diagnostics.log_level": "最低日誌級別",
+@@ -309,8 +309,8 @@
+     "settings.advanced.developer_mode": "開發者模式",
+     "settings.advanced.developer_mode_hint": "顯示開發者診斷和插件包資訊",
+     "settings.advanced.detailed_performance_diagnostics": "詳細效能診斷",
+-    "settings.advanced.detailed_performance_diagnostics_hint": "採集渲染、介面、遊戲 Tick、後臺任務和插件的高精度耗時資料僅在排查效能問題時啟用",
+-    "settings.about.build_versions": "構建和 API 版本",
++    "settings.advanced.detailed_performance_diagnostics_hint": "採集渲染、介面、遊戲 Tick、背景任務和插件的高精度耗時資料僅在排查效能問題時啟用",
++    "settings.about.build_versions": "建置和 API 版本",
+     "settings.preview_until_saved": "儲存更改前僅預覽",
+     "common.clear_search": "清除搜尋",
+     "developer.ipc.request_schema": "請求 Schema：{0}",
+@@ -381,7 +381,7 @@
+     "developer.resource.hotkey": "快捷鍵",
+     "developer.services.title": "服務圖",
+     "developer.services.provider_unavailable": "服務提供方未釋出",
+-    "developer.services.summary": "已構建：{0}  |  阻塞啟動：{1}  |  非同步啟動：{2}  |  錯誤：{3}",
++    "developer.services.summary": "已建置：{0}  |  阻塞啟動：{1}  |  非同步啟動：{2}  |  錯誤：{3}",
+     "developer.services.affinity": "執行緒歸屬",
+     "developer.services.start_ms": "啟動耗時（毫秒）",
+     "developer.services.start_thread": "啟動執行緒",
+@@ -415,8 +415,8 @@
+     "developer.memory.status.operation_failed": "記憶體操作失敗",
+     "developer.memory.status.owner_closed": "記憶體操作完成前介面所有者已關閉",
+     "operation.confirm.title": "確認插件操作",
+-    "operation.confirm.reload_all_title": "過載所有插件",
+-    "operation.confirm.reload_all_consequence": "過載會替換選中插件的代次",
++    "operation.confirm.reload_all_title": "重新載入所有插件",
++    "operation.confirm.reload_all_consequence": "重新載入會替換選中插件的代次",
+     "operation.confirm.state_consequence": "此操作會更改選中插件的狀態",
+     "operation.confirm.affected_one": "{0} 1 個插件",
+     "operation.confirm.affected_many": "{0} {1} 個插件",
+@@ -429,11 +429,11 @@
+     "operation.lifecycle_rejected": "生命週期 Dispatcher 拒絕操作",
+     "operation.still_settling": "生命週期操作仍在完成中",
+     "operation.logs_filtered": "已按插件篩選日誌",
+-    "operation.reload_all_submitted": "已提交全部過載，正在等待逐插件快照結果",
+-    "operation.reload_all_awaiting": "正在等待全部過載獲得穩定的逐插件快照",
+-    "operation.reload_all_published": "已釋出全部過載結果",
++    "operation.reload_all_submitted": "已提交全部重新載入，正在等待逐插件快照結果",
++    "operation.reload_all_awaiting": "正在等待全部重新載入獲得穩定的逐插件快照",
++    "operation.reload_all_published": "已釋出全部重新載入結果",
+     "repository.state.disabled": "已禁用",
+-    "repository.state.refreshing": "正在重新整理",
++    "repository.state.refreshing": "正在刷新",
+     "repository.state.ready": "就緒",
+     "repository.state.degraded": "降級執行",
+     "repository.state.unavailable": "不可用",
+@@ -454,7 +454,7 @@
+     "launcher.section.game_directory": "遊戲目錄",
+     "launcher.section.installation": "安裝狀態",
+     "launcher.section.unity_launcher": "啟動器",
+-    "launcher.section.processes": "遊戲程序",
++    "launcher.section.processes": "遊戲行程",
+     "launcher.section.settings": "啟動設定",
+     "launcher.setting.menu_toggle": "主視窗快捷鍵",
+     "launcher.setting.press_key": "請按一個鍵...",
+@@ -466,8 +466,8 @@
+     "launcher.dialog.executable_filter": "可執行檔案",
+     "launcher.path.none_selected": "尚未選擇目錄",
+     "launcher.attach.runtime_version": "執行時 {0}",
+-    "launcher.process.refresh": "重新整理程序列表",
+-    "launcher.process.column.process": "程序",
++    "launcher.process.refresh": "刷新行程列表",
++    "launcher.process.column.process": "行程",
+     "launcher.process.column.pid": "PID",
+     "launcher.process.column.path": "路徑",
+     "launcher.process.column.state": "狀態",
+@@ -484,18 +484,18 @@
+     "launcher.cabbird.unavailable": "Cabbird.Core.dll 不可用，請選擇 Cabbird 執行包目錄",
+     "launcher.status.dual_attached": "Kibo 與 Cabbird 已附加到 PID {0}",
+     "launcher.action.launch_dual": "啟動並雙注入",
+-    "launcher.status.scanning_local": "正在掃描本地執行時和程序",
++    "launcher.status.scanning_local": "正在掃描本地執行時和行程",
+     "launcher.status.inspecting_core": "正在檢查遊戲目錄中的 Kibo Core",
+     "launcher.status.installing_runtime": "正在安裝 Kibo 執行時",
+-    "launcher.status.scanning_processes": "正在掃描遊戲程序",
+-    "launcher.status.launching_attach": "正在啟動遊戲並等待遊戲程序",
++    "launcher.status.scanning_processes": "正在掃描遊戲行程",
++    "launcher.status.launching_attach": "正在啟動遊戲並等待遊戲行程",
+     "launcher.status.launch_attached": "遊戲已啟動，Kibo Core 已附加到 PID {0}",
+     "launcher.status.launch_attach_failed": "啟動並附加失敗，錯誤碼 {0}",
+     "launcher.status.unexpected_failure": "啟動器操作意外失敗",
+     "launcher.status.select_game_directory": "請選擇遊戲目錄",
+     "launcher.status.core_unavailable": "Kibo.Core.dll 不可用",
+-    "launcher.status.no_processes": "未找到正在執行的遊戲程序",
+-    "launcher.status.processes_refreshed": "程序列表已重新整理",
++    "launcher.status.no_processes": "未找到正在執行的遊戲行程",
++    "launcher.status.processes_refreshed": "行程列表已刷新",
+     "launcher.status.saving_settings": "正在儲存啟動設定",
+     "launcher.status.settings_saved": "啟動設定已儲存",
+     "launcher.mode.launch": "啟動",
+@@ -505,7 +505,7 @@
+     "launcher.mode.settings": "設定",
+     "launcher.setting.appearance": "外觀",
+     "launcher.section.unity_launcher_directory": "啟動器目錄",
+-    "launcher.status.process_found": "已檢測到遊戲程序 {0}",
++    "launcher.status.process_found": "已檢測到遊戲行程 {0}",
+     "launcher.section.language": "語言",
+     "launcher.section.performance": "效能",
+     "launcher.setting.frame_rate_limit": "幀率上限",
+--- a/src/features/catch.cpp
++++ b/src/features/catch.cpp
+@@ -541,19 +541,19 @@
+         self.point_total = total_items;
+         // 把“为什么是 0”说清楚：未就绪 / 本图无点位 / 有结果但缺奇波分组或坐标。
+         if (!collection_ready) {
+-            self.points_error = collection_error.empty() ? "全图扫描未就绪（场景地图尚未完成加载）"
+-                                                         : ("全图扫描未就绪：" + collection_error);
++            self.points_error = collection_error.empty() ? std::string(KT("全图扫描未就绪（场景地图尚未完成加载）"))
++                                                         : (std::string(KT("全图扫描未就绪：")) + collection_error);
+         } else if (rows == 0) {
+-            if (total_items == 0) self.points_error = "本图扫描结果为空（该场景没有可扫描对象）";
+-            else if (group_items == 0) self.points_error = "扫描到 " + std::to_string(total_items) + " 个对象，但其中没有奇波分组";
+-            else self.points_error = "奇波分组有 " + std::to_string(group_items) + " 条，但缺少有效坐标或名称";
++            if (total_items == 0) self.points_error = KT("本图扫描结果为空（该场景没有可扫描对象）");
++            else if (group_items == 0) self.points_error = std::string(KT("扫描到 ")) + std::to_string(total_items) + KT(" 个对象，但其中没有奇波分组");
++            else self.points_error = std::string(KT("奇波分组有 ")) + std::to_string(group_items) + KT(" 条，但缺少有效坐标或名称");
+         } else {
+             self.points_error.clear();
+         }
+     } catch (const std::exception& exception) {
+         self.points_error = exception.what();
+     } catch (...) {
+-        self.points_error = "全图扫描异常";
++        self.points_error = KT("全图扫描异常");
+     }
+ }
+ 
+--- a/src/menu_draw.inl
++++ b/src/menu_draw.inl
+@@ -603,10 +603,13 @@
+                                 const bool hasIcon = icon != menu::card_icons.end() && icon->second;
+                                 char chip[128]{};
+                                 const auto ballName = ball.value("name", std::string());
+-                                if (ballName.empty())
++                                const char* cardFallback = menu::CardName(static_cast<long long>(id));
++                                const std::string displayName = !ballName.empty() ? ballName
++                                    : (cardFallback ? std::string(cardFallback) : std::string());
++                                if (displayName.empty())
+                                     std::snprintf(chip, sizeof(chip), KT("星结卡 %lld ×%lld"), static_cast<long long>(id), static_cast<long long>(count));
+                                 else
+-                                    std::snprintf(chip, sizeof(chip), "%s ×%lld", KT(ballName.c_str()), static_cast<long long>(count));
++                                    std::snprintf(chip, sizeof(chip), "%s ×%lld", KT(displayName.c_str()), static_cast<long long>(count));
+                                 const float chipWidth = std::min(limit, hasIcon ? 76 * scale : ImGui::CalcTextSize(chip).x + 22 * scale);
+                                 const float chipHeight = (hasIcon ? 88 : 26) * scale;
+                                 if (x > 0.0f && x + chipWidth > limit) { x = 0.0f; y += rowHeight + gap; rowHeight = 0.0f; }
+@@ -637,14 +640,14 @@
+                                         menu::Add(quantityAt, {quantitySize.x + 3 * scale, quantitySize.y + scale}), IM_COL32(0, 0, 0, 150), 3 * scale);
+                                     card_draw->AddText(quantityAt, menu::text, quantity);
+                                 }
+-                                const auto label = hasIcon ? (ballName.empty() ? std::to_string(id) : std::string(KT(ballName.c_str()))) : std::string(chip);
++                                const auto label = hasIcon ? (displayName.empty() ? std::to_string(id) : std::string(KT(displayName.c_str()))) : std::string(chip);
+                                 const float labelTop = a.y + (hasIcon ? 62 * scale : 0);
+                                 const auto labelSize = ImGui::CalcTextSize(label.c_str());
+                                 ImGui::PushClipRect({a.x, labelTop}, b, true);
+                                 card_draw->AddText({a.x + (chipWidth - labelSize.x) * .5f,
+                                     labelTop + (b.y - labelTop - labelSize.y) * .5f}, selected ? menu::text : menu::secondary, label.c_str());
+                                 ImGui::PopClipRect();
+-                                if (ImGui::IsItemHovered()) ImGui::SetTooltip(KT("%s · 道具 ID %lld · 持有 %lld"), KT(ballName.c_str()),
++                                if (ImGui::IsItemHovered()) ImGui::SetTooltip(KT("%s · 道具 ID %lld · 持有 %lld"), KT(displayName.c_str()),
+                                     static_cast<long long>(id), static_cast<long long>(count));
+                                 ImGui::PopID();
+                                 x += chipWidth + gap;
