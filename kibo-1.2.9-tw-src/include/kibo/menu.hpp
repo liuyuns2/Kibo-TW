@@ -16,8 +16,8 @@
 namespace kibo::menu {
 // Render-owned resource; created/released together with the ImGui device context.
 inline ImTextureID product_icon{};
-inline constexpr std::array<int, 9> card_icon_ids{1000001, 1000002, 1000003, 1000004, 1000005,
-                                               1000006, 1000007, 1000008, 1000091};
+inline constexpr std::array<int, 10> card_icon_ids{1000001, 1000002, 1000003, 1000004, 1000005,
+                                               1000006, 1000007, 1000008, 1000009, 1000091};
 // The renderer owns these textures and clears the IDs before releasing its device.
 inline std::map<int, ImTextureID> card_icons;
 inline ImU32 CardRarityColor(int id) {
@@ -27,7 +27,7 @@ inline ImU32 CardRarityColor(int id) {
     case 1000003: return IM_COL32(45, 205, 180, 255);
     case 1000008: return IM_COL32(74, 150, 240, 255);
     case 1000004: case 1000006: return IM_COL32(168, 110, 246, 255);
-    case 1000005: return IM_COL32(236, 190, 72, 255);
+    case 1000005: case 1000009: return IM_COL32(236, 190, 72, 255);
     default: return IM_COL32(120, 128, 146, 255);
     }
 }

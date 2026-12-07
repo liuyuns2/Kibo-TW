@@ -38,7 +38,7 @@
 
 1. `include/kibo/kibo_i18n.hpp` — **locale 默认反转**：改成「仅明确简体（`zh-CN` / `zh-Hans` / `zh-CN.UTF-8` / `zh-Hans-CN`）才切简体，其余（含启动器写入的 `"auto"`、`zh-Hant` 等）一律繁体」，避免启动器按系统地区把 `language` 写成 `auto` 时游戏内误显简体。
 2. `include/kibo/kibo_i18n_table.inc` — 对照表 **546 → 601 组**：补「大世界收集」页 44 组、星结卡卡名 10 组（含 **ID 1000009「无瑕的星结卡」**，使用者游戏实测确认）、v1.2.7 新增的「执行状态」捕捉跳过未知图鉴状态句 1 组，另 1 处值修正（「重新整理时间到」→「刷新时间到」）；按 UTF-8 字节排序、同步数组大小。
-3. `include/kibo/menu.hpp` — 新增 `CardName(id)`：执行状态的星结卡格子在游戏未提供名称时，用 id 回退显示卡名（普通 / 奇特 / 珍贵 / 闪耀 / 鎏光 / 卓然 / 精美 / 出众 / 无瑕 / 幻彩 的星结卡）。
+3. `include/kibo/menu.hpp` — 新增 `CardName(id)`：执行状态的星结卡格子在游戏未提供名称时，用 id 回退显示卡名（普通 / 奇特 / 珍贵 / 闪耀 / 鎏光 / 卓然 / 精美 / 出众 / 无瑕 / 幻彩 的星结卡）。另 `card_icon_ids`（`std::array<int,9>`→`<int,10>`）与 `CardRarityColor` 补 **1000009**（金阶，与鎏光 1000005 共用金框 `IM_COL32(236,190,72,255)`），使无瑕显示卡面图块＋金色稀有度框（非掉成纯文字标签）；配套新增资产 `assets/cards/1000009.png`（252×252 RGBA，运行时由 `render.cpp` 载入，不进本文本补丁，随源码树/成品提供）。
 4. `src/menu_draw.inl` — 星结卡格子的标签 / 数量 / 提示改用 `displayName`（游戏名优先，回退 `CardName`，再回退 id）。
 5. `src/features/catch.cpp` — 全图扫描 `points_error` 的各片段以 `KT()` 包裹，修「执行状态」页的简体残留。
 6. `launcher/locales/host/zh-TW.json` — 启动器 host 繁中 38 处台湾用语校正（刷新 / 回呼 / 建置 / 配接器 / 重新载入 / 克制 / 行程 / 自订 / 背景 等）。
@@ -47,7 +47,7 @@
 > **字体**：覆盖层字体现为**源码改动**（见上第 7 项，`render.cpp` 改微软正黑粗体 msjhbd 优先）；繁中成品维持**不打包** `jf-openhuninn.ttf`（粉圆）。想走粉圆再自行放入字体档即可。
 > **多段伤害**：`battle.compatibility.profile.json` 与官方 1.2.6 **一致（未改）**，不在本 delta（上游已吸收）。
 
-> 测试状态：字体 msjhbd 与 i18n/UI 各项在 **1.2.6 已游戏实测 OK**；1.2.9 相对 1.2.6 为上游 capture.lua 捕捉筛选修复（1.2.7）＋ 1 条状态句入表 ＋ 星结卡 1000009 卡名（卡名本身经使用者游戏实测确认）＋ 上游 1.2.8/1.2.9 的快捷键/双开视窗裁切修复。**双开视窗裁切修复与 1000009 卡名显示尚未再次游戏实测**（源码 / 补丁 / DLL 三者已验证一致，补丁可 `-p1` 干净套用于官方 v1.2.9）。
+> 测试状态：字体 msjhbd 与 i18n/UI 各项在 **1.2.6 已游戏实测 OK**；1.2.9 相对 1.2.6 为上游 capture.lua 捕捉筛选修复（1.2.7）＋ 1 条状态句入表 ＋ 星结卡 1000009 卡名（卡名经使用者游戏实测确认）＋ 1000009 卡面图块/金框 ＋ 上游 1.2.8/1.2.9 的快捷键/双开视窗裁切修复。**双开视窗裁切修复、1000009 卡名/卡面图块显示尚未再次游戏实测**（源码 / 补丁 / DLL 三者已验证一致，补丁可 `-p1` 干净套用于官方 v1.2.9；`assets/cards/1000009.png` 随源码树/成品提供）。
 
 ---
 
@@ -76,7 +76,7 @@
 - `include/kibo/menu.hpp`、`src/menu_collection.cpp`、`src/lua/capture.lua`、`src/menu_draw.inl`、`include/kibo/menu_glyph_ranges.hpp`
 
 ### 4b. 星结卡卡面图【本整合，参考 2572769996/Kibo】
-- 自备 PNG（非抽游戏贴图）：`assets/cards/<id>.png`（9 张）→ `src/product_icon.cpp` 用 WIC 解码成 D3D11 `Texture2D` + `ShaderResourceView` → `src/render.cpp` 载入 `menu::card_icons` → `src/menu_draw.inl` `AddImage` 绘制，缺图 fallback 文字。
+- 自备 PNG（非抽游戏贴图）：`assets/cards/<id>.png`（**10 张**：1000001-1000009 ＋ 1000091）→ `src/product_icon.cpp` 用 WIC 解码成 D3D11 `Texture2D` + `ShaderResourceView` → `src/render.cpp` 载入 `menu::card_icons` → `src/menu_draw.inl` `AddImage` 绘制，缺图 fallback 文字。
 - **路径机制（关键）**：Core.dll 被启动器**手动映射**注入，`GetModuleFileName` 抓不到路径，故改用启动器注入时传入的 `runtime_root`（`render.SetAssetRoot()`，`src/compat/bootstrap.cpp` 调用），从 `assets/cards/` 载入。运行时卡图位于 `Kibo/assets/cards/`。
 
 ### 5. 粉圆字体 jf-openhuninn【本整合 ｜外部开源字体】
