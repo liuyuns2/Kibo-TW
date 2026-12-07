@@ -6,16 +6,18 @@
 namespace kibo::i18n {
 
 enum class Locale { ZhCn, ZhTw };
-inline Locale g_locale = Locale::ZhCn;
+// TW build: default to Traditional so the overlay never starts Simplified even
+// before a locale name is resolved.
+inline Locale g_locale = Locale::ZhTw;
 
 inline void SetLocaleFromName(std::string_view name) noexcept {
-    // An explicit Traditional preference selects Traditional. English, unknown
-    // and empty values keep the Simplified fallback, so untranslated text stays
-    // readable and matches what the launcher resolves.
-    g_locale = (name == "zh-TW" || name == "zh-HK" || name == "zh-MO" ||
-                name == "zh-Hant" || name == "zh-Hant-TW")
-                   ? Locale::ZhTw
-                   : Locale::ZhCn;
+    // TW build: only an explicit Simplified preference selects Simplified; every
+    // other value (including the launcher's "auto", zh-Hant/zh-HK, en-US, empty,
+    // or anything unknown) falls back to Traditional so the overlay never reverts.
+    g_locale = (name == "zh-CN" || name == "zh-Hans" || name == "zh-CN.UTF-8" ||
+                name == "zh-Hans-CN")
+                   ? Locale::ZhCn
+                   : Locale::ZhTw;
 }
 
 // Keep Simplified literals and untranslated fallback text unchanged. The sorted
