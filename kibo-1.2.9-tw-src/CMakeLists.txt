@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-set(KIBO_RELEASE_VERSION "1.2.7" CACHE STRING "Release version used to configure Kibo")
+set(KIBO_RELEASE_VERSION "1.2.9" CACHE STRING "Release version used to configure Kibo")
 include(cmake/kibo_version.cmake)
 kibo_resolve_version("${KIBO_RELEASE_VERSION}" KIBO_PROJECT_VERSION KIBO_VERSION_STRING)
 project(Kibo VERSION "${KIBO_PROJECT_VERSION}" LANGUAGES C CXX)
@@ -102,6 +102,19 @@ endforeach()
 add_dependencies(kibo_payload kibo_profiles kibo_resources)
 include(cmake/Launcher.cmake)
 if(BUILD_TESTING)
+    add_executable(kibo_render_window_binding_test EXCLUDE_FROM_ALL
+        tests/render_window_binding_test.cpp src/render.cpp src/hotkeys.cpp
+        src/menu_input_guard.cpp src/native_hooks.cpp src/il2cpp.cpp
+        launcher/src/repository/artifact_crypto.cpp)
+    target_include_directories(kibo_render_window_binding_test PRIVATE include launcher/include)
+    target_compile_definitions(kibo_render_window_binding_test PRIVATE
+        WIN32_LEAN_AND_MEAN NOMINMAX UNICODE _UNICODE)
+    target_compile_options(kibo_render_window_binding_test PRIVATE /utf-8 /EHsc /Gy)
+    target_link_options(kibo_render_window_binding_test PRIVATE /OPT:REF /INCREMENTAL:NO)
+    target_link_libraries(kibo_render_window_binding_test PRIVATE
+        kibo_branding kibo_imgui nlohmann_json::nlohmann_json minhook
+        d3d11 dxgi dxguid user32 gdi32 imm32 bcrypt)
+    add_test(NAME kibo_render_window_binding_test COMMAND kibo_render_window_binding_test)
     add_executable(kibo_collection_minimap_test EXCLUDE_FROM_ALL tests/collection_minimap_test.cpp)
     target_link_libraries(kibo_collection_minimap_test PRIVATE kibo_collection_ui)
     target_compile_options(kibo_collection_minimap_test PRIVATE /utf-8 /EHsc)

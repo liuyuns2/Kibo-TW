@@ -20,6 +20,7 @@
 #include <cstdint>
 #include <limits>
 #include <mutex>
+#include <string_view>
 #include <vector>
 
 namespace kibo {
@@ -224,7 +225,7 @@ struct RenderBridge::State {
     std::atomic_bool enabled{}, ready{}, menu{true}, game_posted{}, destroyed{};
     std::atomic<HWND> window{};
     std::atomic_uint menu_binding{hotkeys::default_menu_key};
-    hotkeys::ShortcutState menu_shortcut, menu_insert_shortcut, menu_close_shortcut; // shortcut_lock, Worker and Present.
+    hotkeys::ShortcutState menu_shortcut, menu_close_shortcut; // shortcut_lock, Worker and Present.
     std::atomic_bool menu_request{};
     bool owner_menu{}, owns_capture{}; // Window owner thread only.
     std::array<bool, 256> game_keys{}, menu_keys{};
@@ -487,7 +488,7 @@ struct RenderBridge::State {
 
     void PollMenu() noexcept {
         if (!enabled.load(std::memory_order_acquire) || destroyed.load(std::memory_order_acquire)) return;
-        bool pressed{}, insert_pressed{}, close_pressed{};
+        bool pressed{}, close_pressed{};
         {
             ExclusiveLock guard(shortcut_lock);
             // 紧急放行：End 键走物理采样，游戏已经不吃按键时仍然有效。
@@ -501,15 +502,12 @@ struct RenderBridge::State {
             menu_focused.store(frame.active, std::memory_order_relaxed);
             const bool capturing = hotkeys::Capturing();
             pressed = hotkeys::ShortcutPressed(binding, menu_shortcut, frame, capturing);
-            constexpr hotkeys::Binding insert_binding{VK_INSERT};
-            if (binding.vk != VK_INSERT) frame.down[VK_INSERT] = (GetAsyncKeyState(VK_INSERT) & 0x8000) != 0;
-            insert_pressed = hotkeys::ShortcutPressed(insert_binding, menu_insert_shortcut, frame, capturing);
             constexpr hotkeys::Binding close_binding{VK_END};
             if (binding.vk != VK_END) frame.down[VK_END] = (GetAsyncKeyState(VK_END) & 0x8000) != 0;
             close_pressed = hotkeys::ShortcutPressed(close_binding, menu_close_shortcut, frame, capturing);
         }
         if (close_pressed && menu.load(std::memory_order_acquire)) SetMenu(false);
-        else if (pressed || insert_pressed) ToggleMenu();
+        else if (pressed) ToggleMenu();
         else if (close_pressed) menu_input::RequestRestore();
     }
 
@@ -753,7 +751,13 @@ struct RenderBridge::State {
         DXGI_SWAP_CHAIN_DESC description{};
         if (FAILED(swap->GetDesc(&description)) || !description.OutputWindow || !IsWindow(description.OutputWindow)) return false;
         DWORD process{};
-        if (!GetWindowThreadProcessId(description.OutputWindow, &process) || process != GetCurrentProcessId()) return false;
+        const DWORD window_thread = GetWindowThreadProcessId(description.OutputWindow, &process);
+        if (!window_thread || process != GetCurrentProcessId()) return false;
+        // Present hooks also see same-process overlays. Only Unity's game window
+        // may own our renderer and the game-thread callback dispatch.
+        wchar_t class_name[256]{};
+        if (!GetClassNameW(description.OutputWindow, class_name, static_cast<int>(std::size(class_name))) ||
+            std::wstring_view(class_name) != L"UnityWndClass") return false;
         if (FAILED(swap->GetDevice(IID_PPV_ARGS(device.ReleaseAndGetAddressOf())))) return false;
         device->GetImmediateContext(device_context.ReleaseAndGetAddressOf());
         chain = swap;
@@ -797,6 +801,9 @@ struct RenderBridge::State {
             ready.store(true);
             PublishMenuRequest();
         }
+        log(LogLevel::info, "Renderer bound to Unity game window: hwnd=" +
+            std::to_string(reinterpret_cast<std::uintptr_t>(description.OutputWindow)) +
+            " owner_thread=" + std::to_string(window_thread));
         return true;
     }
 
